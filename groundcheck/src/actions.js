@@ -13,7 +13,7 @@
  */
 import api, { route } from '@forge/api';
 import { searchPages, readPage } from './confluence.js';
-import { judgeClaim } from './judge.js';
+import { judgeClaim, judgeClaimBaseline } from './judge.js';
 import { searchRelatedIssues } from './jira.js';
 import { GRAPH_QUERIES, runGraphQuery, nodeName, userAri } from './graph.js';
 import { saveReceipt } from './receipts.js';
@@ -123,10 +123,12 @@ async function checkJiraClaim(payload) {
  * needs judgement, so an LLM proposes a verdict and a quote, and code then
  * verifies that the quote really is in the page (see judge.js).
  */
-async function checkDocClaim(payload) {
+async function checkDocClaim(payload, judge = judgeClaim) {
+  // `judge` is swapped for judgeClaimBaseline ("the AI alone") only by the
+  // accuracy eval; search and documents stay exactly the same.
   const claim = String(payload?.claim ?? '').trim();
   const pageTitle = String(payload?.pageTitle ?? '').trim();
-  const by = 'confluence-judge';
+  const by = judge === judgeClaim ? 'confluence-judge' : 'baseline-ai-alone';
 
   if (claim.length < 5 || claim.length > 500) {
     return verdict('invalid_input', 'claim must be between 5 and 500 characters.', null, by);
@@ -151,7 +153,7 @@ async function checkDocClaim(payload) {
     return verdict('not_recorded', 'No Confluence page or Jira issue you can see mentions this.', null, by);
   }
 
-  const result = await judgeClaim(claim, [...pages, ...issues]);
+  const result = await judge(claim, [...pages, ...issues]);
   return verdict(result.verdict, result.reason, result.evidence, by);
 }
 
@@ -251,7 +253,12 @@ const withReceipt = (check, describe) => async (payload, context) => {
 };
 
 // The raw checkers, without receipts, for the accuracy tests.
-export const checkers = { jira: checkJiraClaim, doc: checkDocClaim, team: checkTeamClaim };
+export const checkers = { jira: checkJiraClaim, doc: (input) => checkDocClaim(input), team: checkTeamClaim };
+
+// "The AI alone" baseline, for the accuracy eval only. Only document claims
+// have one: Jira and Teamwork Graph claims are checked by exact comparison,
+// with no AI to compare against.
+export const baselineCheckers = { doc: (input) => checkDocClaim(input, judgeClaimBaseline) };
 
 /**
  * Check one already-validated claim for the "Check an answer" box and save a

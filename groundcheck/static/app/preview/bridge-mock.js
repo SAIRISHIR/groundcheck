@@ -63,7 +63,7 @@ const sources = ['jira-exact', 'confluence-judge', 'teamwork-graph'].map((checke
 console.assert(counts.reduce((s, c) => s + c.count, 0) === mine.length, 'counts add up to rows');
 console.assert(timeline.reduce((s, d) => s + Object.values(d.counts).reduce((a, b) => a + b, 0), 0) === mine.length, 'timeline adds up');
 
-const evalCases = EVAL_SET.map(({ id, checker, claim, expected, note }) => ({ id, checker, claim, expected, note }));
+const evalCases = EVAL_SET.map(({ id, checker, claim, expected, note, split }) => ({ id, checker, claim, expected, note, split }));
 
 const handlers = {
   getDashboard: () => ({ mine, counts, usage: { used: 41, cap: 300 }, timeline, sources, retentionDays: 90, at: new Date().toISOString() }),
@@ -71,7 +71,9 @@ const handlers = {
     jira: { ok: true, ms: 184 }, confluence: { ok: true, ms: 262 }, graph: { ok: true, ms: 341 },
     ai: { ok: true, ms: 120, detail: 'claude-haiku-4-5-20251001' }, at: new Date().toISOString(),
   }),
+  // Sample data for the preview only: no baseline run yet, so the comparison shows its empty state.
   getEvalCases: () => ({
+    lastRuns: { baseline: null },
     cases: evalCases,
     lastRun: { at: new Date(now - 3600000).toISOString(), results: evalCases.map((c, i) => ({ id: c.id, got: c.expected, pass: true, ms: c.checker === 'doc' ? 4800 + (i % 7) * 310 : 420 + (i % 5) * 60 })) },
   }),
@@ -82,7 +84,7 @@ const handlers = {
   }),
   getIssueReceipts: () => mine.filter((r) => r.issueKey === 'DEMO-8').concat(mine.slice(0, 2)),
   runEvalCase: ({ id }) => new Promise((res) => setTimeout(() => res({ id, got: evalCases.find((c) => c.id === id).expected, pass: true, ms: 500 }), 60)),
-  saveEvalRun: ({ results }) => ({ at: new Date().toISOString(), results }),
+  saveEvalRun: ({ mode, results }) => ({ at: new Date().toISOString(), mode, results }),
   getSelfTest: () => ({ set: selfTest }),
   buildSelfTest: () => selfTest,
   runSelfTestCase: ({ id }) =>

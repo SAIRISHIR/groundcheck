@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { invoke } from '@forge/bridge';
 import { Ms, Pill, Skel, VERDICTS, shortTime } from './ui.jsx';
+import { Comparison, Matrix } from './EvalMetrics.jsx';
 
 const CHECKER_NAMES = { jira: 'Jira', doc: 'Confluence + Jira', team: 'Teamwork Graph' };
 
@@ -24,7 +25,9 @@ function ResultMark({ pass }) {
  * Accuracy, two ways:
  *  - Your site (live): a test generated from this site's own issues, pages and
  *    teams, so it works on any site, including a judge's.
- *  - Demo data: 64 claims with known answers about the demo project.
+ *  - Demo data: claims with known answers about the demo project, split into
+ *    a development set (tuned on) and a held-out set (never tuned on), and
+ *    scored for Groundcheck and for "the AI alone" to show what checks add.
  */
 export default function Eval() {
   const [mode, setMode] = useState('live');
@@ -107,36 +110,96 @@ function LiveTest() {
   );
 }
 
+// Which claims to run: the development set Groundcheck was tuned on, the
+// held-out set it has never been tuned on, or both.
+const SPLITS = {
+  holdout: { label: 'Held-out', test: (c) => c.split === 'holdout' },
+  dev: { label: 'Development', test: (c) => c.split === 'dev' },
+  all: { label: 'All', test: () => true },
+};
+
+// Which judge to score: Groundcheck, or "the AI alone" (document claims only).
+const JUDGES = {
+  groundcheck: { label: 'Groundcheck' },
+  baseline: { label: 'AI alone' },
+};
+
 function DemoTest() {
-  const [cases, setCases] = useState(null);
-  const [lastRun, setLastRun] = useState(null);
+  const [allCases, setAllCases] = useState(null);
+  const [lastRuns, setLastRuns] = useState({ groundcheck: null, baseline: null });
+  const [split, setSplit] = useState('holdout');
+  const [judge, setJudge] = useState('groundcheck');
   const [error, setError] = useState(null);
 
   useEffect(() => {
     invoke('getEvalCases')
       .then((data) => {
-        setCases(data.cases.map((c) => ({ ...c, accept: [c.expected] })));
-        setLastRun(data.lastRun);
+        setAllCases(data.cases.map((c) => ({ ...c, split: c.split ?? 'dev', accept: [c.expected] })));
+        setLastRuns({
+          groundcheck: data.lastRuns?.groundcheck ?? data.lastRun ?? null,
+          baseline: data.lastRuns?.baseline ?? null,
+        });
       })
       .catch((e) => setError(e.message ?? String(e)));
   }, []);
 
-  if (!cases && !error) return <div className="panel__body"><Skel w="100%" h={120} /></div>;
+  if (!allCases && !error) return <div className="panel__body"><Skel w="100%" h={120} /></div>;
+
+  // The AI alone only judges document claims; Jira and team claims have no AI to compare.
+  const cases = (allCases ?? []).filter((c) => SPLITS[split].test(c) && (judge === 'groundcheck' || c.checker === 'doc'));
+  const saved = lastRuns[judge];
+  const savedById = Object.fromEntries((saved?.results ?? []).map((r) => [r.id, r]));
+
+  // Saving merges with the earlier run of the same judge, so running the
+  // held-out set does not wipe the development results (and vice versa).
+  async function save(results) {
+    const merged = { ...savedById, ...Object.fromEntries(results.map((r) => [r.id, r])) };
+    const run = await invoke('saveEvalRun', { mode: judge, results: Object.values(merged) });
+    setLastRuns((runs) => ({ ...runs, [judge]: run }));
+  }
+
+  const counts = (s) => (allCases ?? []).filter((c) => SPLITS[s].test(c)).length;
 
   return (
-    <Runner
-      cases={cases}
-      saved={lastRun}
-      runCase={(id) => invoke('runEvalCase', { id })}
-      onDone={(results) => invoke('saveEvalRun', { results }).then(setLastRun)}
-      description={
-        cases
-          ? `${cases.length} claims with known answers about the demo project DEMO and space GCD. Traps: reassigned and reopened issues, look-alikes, an archived plan, prompt injections`
-          : ''
-      }
-      error={error}
-      showRun={Boolean(cases)}
-    />
+    <>
+      <div className="panel__head" style={{ paddingTop: 0, paddingBottom: 8, gap: 12, flexWrap: 'wrap' }}>
+        <div className="segments" role="group" aria-label="Which claims">
+          {Object.entries(SPLITS).map(([key, s]) => (
+            <button key={key} aria-pressed={split === key} onClick={() => setSplit(key)}>
+              {s.label} <span className="num">{counts(key)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="segments" role="group" aria-label="Which judge">
+          {Object.entries(JUDGES).map(([key, j]) => (
+            <button key={key} aria-pressed={judge === key} onClick={() => setJudge(key)}>
+              {j.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Runner
+        key={`${judge}:${split}`}
+        cases={cases}
+        saved={saved}
+        runCase={(id) => invoke('runEvalCase', { id, mode: judge })}
+        onDone={save}
+        description={
+          (split === 'holdout'
+            ? 'Claims written from the answer key and never used to tune Groundcheck: other date formats, paraphrases, negations. '
+            : split === 'dev'
+            ? 'Claims Groundcheck was tuned on: every earlier miss became a fix and stayed here. '
+            : '') +
+          (judge === 'baseline'
+            ? 'Scoring the AI alone: same search and pages, but the model’s own verdict is trusted with no checks (document claims only).'
+            : `${cases.length} claims about the demo project DEMO and space GCD. Traps: reassigned and reopened issues, look-alikes, an archived plan, prompt injections.`)
+        }
+        error={error}
+        showRun={cases.length > 0}
+      />
+      <Matrix cases={cases} results={savedById} />
+      <Comparison cases={allCases} lastRuns={lastRuns} />
+    </>
   );
 }
 

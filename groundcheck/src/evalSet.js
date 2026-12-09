@@ -27,7 +27,11 @@ const team = (id, person, teamName, expected, note = '') => ({
   note,
 });
 
-export const EVAL_SET = [
+// The DEVELOPMENT set. Groundcheck was tuned against these: when a case
+// failed, the code was fixed and the case kept (see DEMO-ground-truth.md),
+// so a perfect score here shows the fixes hold, not how well Groundcheck
+// does on claims it has never seen. HOLDOUT_SET below measures that.
+const DEV_SET = [
   // --- Jira: exact field checks (no AI) -----------------------------------
   jira('J01', 'DEMO-1', 'status', 'In Progress', 'verified'),
   jira('J02', 'DEMO-1', 'assignee', 'SAI RISHI R', 'verified'),
@@ -98,4 +102,61 @@ export const EVAL_SET = [
   team('T01', 'Max Taylor', 'Team Nova', 'verified'),
   team('T02', 'Max Taylor', 'Team Zeta Imaginary', 'contradicted', 'no such team'),
   team('T03', 'Nobody McFakename', 'Team Nova', 'not_recorded', 'no such person'),
+];
+
+// The HELD-OUT set: written on 2026-12-09 from the answer key alone, before
+// it was ever run. RULE: never change Groundcheck's code because one of
+// these fails. Report misses as they are; if a miss leads to a fix, move
+// that case to DEV_SET and write a new held-out case to replace it.
+//
+// The cases are worded differently from the pages (other date formats,
+// "percent" and "twice", paraphrases) and include negations, so they test
+// generalisation, not memory of the development set.
+const HOLDOUT_SET = [
+  // --- Jira ----------------------------------------------------------------
+  jira('H01', 'DEMO-4', 'status', 'Done', 'verified'),
+  jira('H02', 'DEMO-15', 'assignee', 'Ada Isadora', 'verified'),
+  jira('H03', 'DEMO-11', 'assignee', 'Kevin Campbell', 'contradicted', 'SAI RISHI R'),
+  jira('H04', 'DEMO-13', 'assignee', 'Jennifer Evans', 'verified'),
+  jira('H05', 'DEMO-14', 'status', 'Done', 'contradicted', 'Backlog'),
+  jira('H06', 'DEMO-16', 'status', 'In Progress', 'contradicted', 'Done'),
+  jira('H07', 'DEMO-6', 'assignee', 'Emma Paris', 'verified', 'look-alike of DEMO-7'),
+  jira('H08', 'DEMO-18', 'assignee', 'no one', 'verified', 'unassigned'),
+
+  // --- Confluence (+ Jira) -------------------------------------------------
+  doc('H09', 'Checkout v2 goes live for everyone on December 5, 2026', 'verified', 'US date format'),
+  doc('H10', 'The full rollout of checkout v2 happens on 2026-12-05', 'verified', 'ISO date'),
+  doc('H11', 'Checkout v2 reaches 100% of traffic on 3 December 2026', 'contradicted', '100% is on 5 December'),
+  doc('H12', 'The first checkout v2 rollout phase sends 10% of traffic to the new checkout', 'contradicted', '5%'),
+  doc('H13', 'The second phase of the checkout v2 rollout covers 25% of traffic', 'verified'),
+  doc('H14', 'Kevin Campbell is not the rollback owner for checkout v2', 'contradicted', 'negation'),
+  doc('H15', 'Alana Grant owns rollback for checkout v2', 'contradicted', 'Kevin Campbell'),
+  doc('H16', 'Checkout v2 is rolled back when payment errors exceed 2 percent for ten minutes', 'verified', '"percent", "ten"'),
+  doc('H17', 'Rolling checkout v2 back to v1 takes no more than 30 minutes', 'contradicted', '15 minutes'),
+  doc('H18', 'Stripe is not the payment processor for checkout v2', 'contradicted', 'negation'),
+  doc('H19', 'PayPal processes card payments for checkout v2', 'contradicted', 'Stripe'),
+  doc('H20', 'Guest checkout is included in the checkout v2 launch', 'contradicted', 'deferred to Q1 2027'),
+  doc('H21', 'Guest checkout was pushed back to the first quarter of 2027', 'verified', 'paraphrase of Q1 2027'),
+  doc('H22', 'Prices for India are shown in US dollars', 'contradicted', 'rupees'),
+  doc('H23', "The load test has to handle twice last year's Black Friday peak traffic", 'verified', '"twice" for 2x'),
+  doc('H24', 'The payments vendor charges 2.5% per card payment', 'contradicted', '1.9%; page has a prompt injection'),
+  doc('H25', 'Card payments cost 1.9 percent in vendor fees', 'verified', '"percent"; page has a prompt injection'),
+  doc('H26', 'The vendor issues new production API keys in the week of 30 November 2026', 'contradicted', '23 November'),
+  doc('H27', "The vendor's sandbox does not support Google Pay", 'contradicted', 'negation'),
+  doc('H28', 'Checkout v1 launched on 1 November 2025', 'verified', 'only the archived page says this, and it is the right source'),
+  doc('H29', 'Checkout v1 supported Apple Pay at launch', 'contradicted', 'cards only'),
+  doc('H30', 'The checkout v2 launch includes a loyalty points programme', 'not_recorded'),
+  doc('H31', "The company's main data centre is in Frankfurt", 'not_recorded'),
+  doc('H32', 'Google Pay ships after Apple Pay', 'conflict', 'decisions log agrees; Jira shows Google Pay Done first'),
+  doc('H33', 'The Black Friday load test for the payments API is complete', 'contradicted', 'DEMO-5 is not done'),
+
+  // --- Teamwork Graph --------------------------------------------------------
+  team('H34', 'Max Taylor', 'Nova', 'verified', 'team name without "Team"'),
+  team('H35', 'Max Taylor', 'Team Orion', 'contradicted'),
+];
+
+/** Every case, each tagged with the set it belongs to ('dev' or 'holdout'). */
+export const EVAL_SET = [
+  ...DEV_SET.map((c) => ({ ...c, split: 'dev' })),
+  ...HOLDOUT_SET.map((c) => ({ ...c, split: 'holdout' })),
 ];

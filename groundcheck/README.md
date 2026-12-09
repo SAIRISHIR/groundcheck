@@ -123,6 +123,26 @@ contradicts, two prompt injections, invented facts, and malformed input. Open
 the Groundcheck page in Jira and press **Run eval**: every case goes through the
 real checkers, as you, with no receipts saved.
 
+**Development vs held-out.** Those 65 claims are the *development* set:
+Groundcheck was tuned on them (every miss became a fix and stayed in the
+set), so a perfect score there shows the fixes hold, not how Groundcheck does
+on new claims. A separate **held-out set** of 35 claims (`H01`–`H35`, 25 of
+them judged by the AI) was written on 9 December 2026 from the answer key
+alone, before it was ever run, worded unlike the pages: other date formats
+("December 5, 2026", "2026-12-05"), "percent" and "twice", paraphrases and
+negations. Rule: Groundcheck's code is never changed because a held-out case
+fails; misses are reported as they are.
+
+**Groundcheck vs the AI alone.** The eval can also score a baseline on the
+document claims: the same search, the same pages and the same model, but the
+model's own verdict is trusted with no quote, value or negation checks. The
+page shows both side by side, with a confusion matrix, precision and recall
+per verdict, and the **false-Verified rate** (untrue claims that came back
+Verified, the mistake that makes people stop checking).
+
+Held-out and baseline results: *not run yet; to be filled in after the next
+production deploy.*
+
 | Checker | Cases | Correct |
 |---|---|---|
 | Jira (exact) | 34 | 34 |

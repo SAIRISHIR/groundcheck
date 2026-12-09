@@ -18,7 +18,7 @@ import {
 } from './receipts.js';
 import { usageToday, judgeModelStatus } from './llm.js';
 import { kvs } from '@forge/kvs';
-import { checkers, checkAndRecord } from './actions.js';
+import { baselineCheckers, checkers, checkAndRecord } from './actions.js';
 import { extractClaims } from './extract.js';
 import { normaliseClaims } from './text.js';
 import { EVAL_SET } from './evalSet.js';
@@ -116,31 +116,42 @@ resolver.define('getSystemStatus', async ({ context }) => {
 // inside the resolver time limit. Eval runs do not create receipts.
 // ---------------------------------------------------------------------------
 
-const EVAL_KEY = 'eval:last-run';
+// Two judges can be scored:
+//   'groundcheck' - the real checkers, as users get them;
+//   'baseline'    - "the AI alone": same search and documents, but the AI's
+//                   own verdict is trusted with no checks. Document claims only.
+// The latest run of each is kept separately, so the page can compare them.
+const EVAL_MODES = ['groundcheck', 'baseline'];
+const evalKey = (mode) => (mode === 'baseline' ? 'eval:last-run:baseline' : 'eval:last-run');
+const evalMode = (m) => (EVAL_MODES.includes(m) ? m : 'groundcheck');
 
 resolver.define('getEvalCases', async () => {
-  const lastRun = await kvs.get(EVAL_KEY);
+  const [groundcheck, baseline] = await Promise.all(EVAL_MODES.map((m) => kvs.get(evalKey(m))));
   return {
-    cases: EVAL_SET.map(({ id, checker, claim, expected, note }) => ({ id, checker, claim, expected, note })),
-    lastRun: lastRun ?? null,
+    cases: EVAL_SET.map(({ id, checker, claim, expected, note, split }) => ({ id, checker, claim, expected, note, split })),
+    lastRun: groundcheck ?? null,
+    lastRuns: { groundcheck: groundcheck ?? null, baseline: baseline ?? null },
   };
 });
 
 resolver.define('runEvalCase', async ({ payload }) => {
   const testCase = EVAL_SET.find((c) => c.id === payload?.id);
   if (!testCase) throw new Error('Unknown eval case');
+  const mode = evalMode(payload?.mode);
+  const check = mode === 'baseline' ? baselineCheckers[testCase.checker] : checkers[testCase.checker];
+  if (!check) throw new Error(`No ${mode} checker for ${testCase.checker} claims`);
   const started = Date.now();
   let result;
   try {
-    result = await checkers[testCase.checker](testCase.input);
+    result = await check(testCase.input);
   } catch (e) {
-    console.error(`Eval case ${testCase.id} failed`, e);
+    console.error(`Eval case ${testCase.id} (${mode}) failed`, e);
     result = { verdict: 'error', reason: String(e?.message ?? e).slice(0, 200) };
   }
   const pass = result.verdict === testCase.expected;
   // Failures go to the app log too, so they can be read with `forge logs`.
   if (!pass) {
-    console.log(`EVAL FAIL ${testCase.id}: expected ${testCase.expected}, got ${result.verdict}: ${result.reason}`);
+    console.log(`EVAL FAIL ${testCase.id} (${mode}): expected ${testCase.expected}, got ${result.verdict}: ${result.reason}`);
   }
   return {
     id: testCase.id,
@@ -154,6 +165,7 @@ resolver.define('runEvalCase', async ({ payload }) => {
 // Keep only the summary of the latest run (ids, verdicts, pass/fail), so the
 // page can show it later without re-running. No evidence text is stored.
 resolver.define('saveEvalRun', async ({ payload }) => {
+  const mode = evalMode(payload?.mode);
   const known = new Set(EVAL_SET.map((c) => c.id));
   const results = (Array.isArray(payload?.results) ? payload.results : [])
     .filter((r) => known.has(r?.id))
@@ -163,9 +175,9 @@ resolver.define('saveEvalRun', async ({ payload }) => {
       pass: Boolean(r.pass),
       ms: Number.isFinite(r.ms) ? Math.round(r.ms) : null,
     }));
-  const run = { at: new Date().toISOString(), results };
-  await kvs.set(EVAL_KEY, run);
-  console.log(`EVAL RUN ${results.filter((r) => r.pass).length}/${results.length} correct`);
+  const run = { at: new Date().toISOString(), mode, results };
+  await kvs.set(evalKey(mode), run);
+  console.log(`EVAL RUN (${mode}) ${results.filter((r) => r.pass).length}/${results.length} correct`);
   return run;
 });
 
