@@ -12,6 +12,7 @@ import {
   verdictCounts,
   verdictTimeline,
   checkerStats,
+  conflictReceipts,
   purgeOldReceipts,
   reportAndEraseClosedAccounts,
   RETENTION_DAYS,
@@ -19,7 +20,9 @@ import {
 import { usageToday, judgeModelStatus } from './llm.js';
 import { kvs } from '@forge/kvs';
 import { baselineCheckers, checkers, checkAndRecord } from './actions.js';
-import { extractClaims } from './extract.js';
+import { extractClaims, MAX_TEXT } from './extract.js';
+import { stalePages, parsePageRef } from './plans.js';
+import { canReadPage, readPage, searchPages } from './confluence.js';
 import { normaliseClaims } from './text.js';
 import { EVAL_SET } from './evalSet.js';
 import { buildSelfTest, loadSelfTest, saveSelfTestRun } from './selftest.js';
@@ -194,8 +197,61 @@ resolver.define('checkClaim', async ({ payload, context }) => {
   const raw = payload?.claim;
   const [claim] = normaliseClaims(raw ? [{ type: raw.checker, ...raw.input }] : [], 1);
   if (!claim) throw new Error('That claim is not in a form Groundcheck can check.');
-  const result = await checkAndRecord(claim.checker, claim.input, claim.claim, context.accountId);
+  // Claims taken from a Confluence page are checked against everything
+  // EXCEPT that page (checkDocClaim validates the id again).
+  const input = claim.checker === 'doc' && payload?.excludePageId ? { ...claim.input, excludePageId: payload.excludePageId } : claim.input;
+  const result = await checkAndRecord(claim.checker, input, claim.claim, context.accountId);
   return { claim: claim.claim, checker: claim.checker, ...result };
+});
+
+// ---------------------------------------------------------------------------
+// "Check a Confluence page": split a page into claims, so the page can check
+// each one against every OTHER record (checkClaim with excludePageId). Use it
+// on an AI-written page before sharing it, or on an old plan.
+// ---------------------------------------------------------------------------
+
+resolver.define('extractPageClaims', async ({ payload }) => {
+  const ref = parsePageRef(payload?.pageRef);
+  if (!ref) return { ok: false, reason: 'Paste a Confluence page link, or type the page title.' };
+
+  // A title is looked up with Confluence search, as the user.
+  let id = ref.id;
+  if (!id) {
+    const [hit] = await searchPages('', ref.title, 1);
+    if (!hit) return { ok: false, reason: `No page titled "${ref.title}" is visible to you.` };
+    id = hit.id;
+  }
+  const page = await readPage(id, 20000);
+  if (!page) return { ok: false, reason: 'That page does not exist or you cannot read it.' };
+
+  // Long pages: the first part, cut at a line break, within the claim splitter's limit.
+  let text = page.text;
+  if (text.length > MAX_TEXT - 100) {
+    text = text.slice(0, MAX_TEXT - 100);
+    text = text.slice(0, Math.max(text.lastIndexOf('\n'), 1000));
+  }
+  const split = await extractClaims(text);
+  return {
+    ...split,
+    page: { id: page.id, title: page.title, url: page.url, truncated: text.length < page.text.length },
+  };
+});
+
+// ---------------------------------------------------------------------------
+// Plans vs reality: pages that keep disagreeing with live Jira (plans.js).
+// Built from everyone's "Sources disagree" verdicts, but each person only
+// sees pages they can read, and never anyone's claim text.
+// ---------------------------------------------------------------------------
+
+resolver.define('getPlansVsReality', async () => {
+  const ranked = stalePages(await conflictReceipts(30)).slice(0, 15);
+  const visible = await Promise.all(
+    ranked.map(async (p) => {
+      const now = await canReadPage(p.id).catch(() => null);
+      return now ? { ...p, title: now.title ?? p.title, url: now.url ?? p.url } : null;
+    })
+  );
+  return { pages: visible.filter(Boolean).slice(0, 10), days: 30, at: new Date().toISOString() };
 });
 
 // ---------------------------------------------------------------------------

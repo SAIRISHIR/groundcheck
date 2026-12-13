@@ -85,6 +85,14 @@ const handlers = {
   getIssueReceipts: () => mine.filter((r) => r.issueKey === 'DEMO-8').concat(mine.slice(0, 2)),
   runEvalCase: ({ id }) => new Promise((res) => setTimeout(() => res({ id, got: evalCases.find((c) => c.id === id).expected, pass: true, ms: 500 }), 60)),
   saveEvalRun: ({ mode, results }) => ({ at: new Date().toISOString(), mode, results }),
+  // Sample data for the preview: the demo's decisions log disagrees with Jira (DEMO-3 Done).
+  getPlansVsReality: () => ({ days: 30, at: new Date().toISOString(), pages: [
+    { id: '3342338', title: 'Checkout v2 decisions log', url: null, archived: false, vsJira: 3, vsPages: 0, total: 3, lastSeen: new Date(now - 2 * 3600000).toISOString() },
+  ] }),
+  extractPageClaims: () => ({ ok: true, page: { id: '3342338', title: 'Checkout v2 decisions log', url: null, truncated: false }, claims: [
+    { checker: 'doc', input: { claim: 'Apple Pay ships before Google Pay' }, claim: 'Apple Pay ships before Google Pay' },
+    { checker: 'doc', input: { claim: 'Stripe is the payment processor for checkout v2' }, claim: 'Stripe is the payment processor for checkout v2' },
+  ] }),
   getSelfTest: () => ({ set: selfTest }),
   buildSelfTest: () => selfTest,
   runSelfTestCase: ({ id }) =>

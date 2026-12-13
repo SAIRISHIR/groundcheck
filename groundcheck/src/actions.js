@@ -128,6 +128,9 @@ async function checkDocClaim(payload, judge = judgeClaim) {
   // accuracy eval; search and documents stay exactly the same.
   const claim = String(payload?.claim ?? '').trim();
   const pageTitle = String(payload?.pageTitle ?? '').trim();
+  // When checking a page's own claims ("Check a Confluence page"), that page
+  // must not count as evidence for itself.
+  const excludePageId = /^\d{1,20}$/.test(String(payload?.excludePageId ?? '')) ? String(payload.excludePageId) : null;
   const by = judge === judgeClaim ? 'confluence-judge' : 'baseline-ai-alone';
 
   if (claim.length < 5 || claim.length > 500) {
@@ -141,12 +144,15 @@ async function checkDocClaim(payload, judge = judgeClaim) {
   // if the title matched nothing.
   // At the same time, find Jira issues about the same topic, so the plan in
   // Confluence can be compared with what is actually happening in Jira.
+  // Ask for one page more when one will be dropped, so three remain.
+  const limit = excludePageId ? 4 : 3;
+  const keep = (list) => list.filter((h) => h.id !== excludePageId).slice(0, 3);
   const [firstHits, issues] = await Promise.all([
-    searchPages(claim, pageTitle || null),
+    searchPages(claim, pageTitle || null, limit),
     searchRelatedIssues(claim),
   ]);
-  let hits = firstHits;
-  if (hits.length === 0 && pageTitle) hits = await searchPages(claim, null);
+  let hits = keep(firstHits);
+  if (hits.length === 0 && pageTitle) hits = keep(await searchPages(claim, null, limit));
 
   const pages = (await Promise.all(hits.map((h) => readPage(h.id)))).filter(Boolean);
   if (pages.length === 0 && issues.length === 0) {

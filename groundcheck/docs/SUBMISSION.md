@@ -24,6 +24,10 @@ Groundcheck works on any Jira site with Rovo; no demo data is needed.
 3. **Check any text.** On the same page, paste any AI answer or status update
    into **Check an answer** and select *Check*. Each claim gets a verdict,
    evidence and a receipt.
+   Switch to **Confluence page** and paste a link to any page (or its title)
+   to check every claim on it against the rest of your site.
+   **Plans vs reality**, below it, lists pages that disagreed with live Jira
+   in those checks.
 4. **Rovo agent.** Open Rovo, choose the **Groundcheck** agent and paste an AI
    answer about your work. Any other Rovo agent can also use the
    `groundcheck-fact-check` skill.
@@ -126,8 +130,9 @@ accuracy and safety at the same time.
 ## What's next
 
 - More checkers: sprint and release dates, Compass components, Goals.
-- A "check before you share" button on AI-written Confluence pages.
-- Admin reports on which sources most often disagree with each other.
+- A "check before you share" item in Confluence's page menu (today the page
+  check lives on the Groundcheck page in Jira).
+- Notify a page's owner when Plans vs reality flags it.
 
 ## Built with
 

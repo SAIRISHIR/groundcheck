@@ -200,6 +200,30 @@ export async function checkerStats() {
 }
 
 /**
+ * Recent "Sources disagree" verdicts from the document checker, site-wide,
+ * for the Plans vs reality report (plans.js). Only the verdict, time and
+ * evidence are read: never the claim text or who asked. The resolver shows a
+ * page from this list only to people who can read that page.
+ */
+export async function conflictReceipts(days = 30) {
+  await ensureSchema();
+  const since = toSqlDate(new Date(Date.now() - Math.max(1, Math.min(days, 90)) * 24 * 3600 * 1000));
+  const { rows } = await sql
+    .prepare(
+      `SELECT verdict, created_at, evidence FROM receipts
+       WHERE checker = 'confluence-judge' AND verdict = 'conflict' AND created_at >= ?
+       ORDER BY created_at DESC LIMIT 1000`
+    )
+    .bindParams(since)
+    .execute();
+  return rows.map((r) => ({
+    verdict: r.verdict,
+    createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    evidence: r.evidence ? safeJson(r.evidence) : null,
+  }));
+}
+
+/**
  * GDPR: tell Atlassian which accounts we hold data for, and erase everything
  * stored for accounts that have been closed. Atlassian answers with only the
  * accounts that changed. We store no profile data (names, emails), only the

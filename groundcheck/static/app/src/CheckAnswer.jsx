@@ -17,6 +17,11 @@ const PARALLEL = 3;
  * with its own call, so results appear as they arrive.
  */
 export default function CheckAnswer({ onChecked }) {
+  // What to check: pasted text, or a Confluence page checked against every
+  // OTHER record (for an AI-written page before sharing it, or an old plan).
+  const [source, setSource] = useState('text'); // 'text' | 'page'
+  const [pageRef, setPageRef] = useState('');
+  const [page, setPage] = useState(null); // the page being checked, once found
   const [text, setText] = useState('');
   const [phase, setPhase] = useState('idle'); // idle | splitting | checking | done
   const [claims, setClaims] = useState([]);
@@ -27,10 +32,11 @@ export default function CheckAnswer({ onChecked }) {
     setError(null);
     setClaims([]);
     setResults({});
+    setPage(null);
     setPhase('splitting');
     let split;
     try {
-      split = await invoke('extractClaims', { text });
+      split = source === 'page' ? await invoke('extractPageClaims', { pageRef }) : await invoke('extractClaims', { text });
     } catch (e) {
       split = { ok: false, reason: e.message ?? String(e) };
     }
@@ -40,6 +46,9 @@ export default function CheckAnswer({ onChecked }) {
       return;
     }
     setClaims(split.claims);
+    // A page's claims are checked against everything except the page itself.
+    const excludePageId = source === 'page' ? split.page?.id ?? null : null;
+    if (source === 'page') setPage(split.page ?? null);
     setPhase('checking');
 
     const done = {};
@@ -48,7 +57,7 @@ export default function CheckAnswer({ onChecked }) {
       while (queue.length) {
         const next = queue.shift();
         try {
-          done[next.i] = await invoke('checkClaim', { claim: { checker: next.checker, input: next.input } });
+          done[next.i] = await invoke('checkClaim', { claim: { checker: next.checker, input: next.input }, excludePageId });
         } catch (e) {
           done[next.i] = { verdict: 'error', reason: e.message ?? String(e) };
         }
@@ -70,9 +79,43 @@ export default function CheckAnswer({ onChecked }) {
         <h2 className="panel__title" id="check-title">
           Check an answer
         </h2>
-        <span className="panel__meta">Checked as you · each claim gets a receipt</span>
+        <div className="segments" role="group" aria-label="What to check">
+          <button aria-pressed={source === 'text'} onClick={() => setSource('text')} disabled={busy}>
+            Text
+          </button>
+          <button aria-pressed={source === 'page'} onClick={() => setSource('page')} disabled={busy}>
+            Confluence page
+          </button>
+        </div>
       </div>
       <div className="panel__body">
+        {source === 'page' ? (
+          <>
+            <label className="field-label" htmlFor="page-ref">
+              Paste a Confluence page link or type its title. Each claim on the page is checked against every other
+              page and Jira, as you.
+            </label>
+            <input
+              id="page-ref"
+              className="textarea"
+              style={{ height: 36 }}
+              maxLength={500}
+              value={pageRef}
+              placeholder="https://your-site.atlassian.net/wiki/spaces/…/pages/…"
+              onChange={(e) => setPageRef(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && pageRef.trim() && !busy && check()}
+            />
+            <div className="composer-bar">
+              <button className="button" onClick={check} disabled={busy || pageRef.trim().length < 2}>
+                {phase === 'splitting' ? 'Reading page…' : phase === 'checking' ? 'Checking…' : 'Check page'}
+              </button>
+              <button className="text-button" onClick={() => setPageRef('Checkout v2 decisions log')} disabled={busy}>
+                Use the demo page
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
         <label className="field-label" htmlFor="answer">
           Paste an AI answer, a status update or any text with facts in it
         </label>
@@ -96,6 +139,13 @@ export default function CheckAnswer({ onChecked }) {
             {text.length} / 3000
           </span>
         </div>
+          </>
+        )}
+        {page && (
+          <p className="faint small" style={{ marginTop: 10 }}>
+            Checking “{page.title}” against every other record{page.truncated ? ' (first part of a long page)' : ''}.
+          </p>
+        )}
         {error && (
           <div className="error-line" style={{ marginTop: 12 }}>
             {error}

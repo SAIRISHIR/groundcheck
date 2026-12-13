@@ -20,6 +20,7 @@ import {
 import { Composition, DailyVerdicts } from './charts.jsx';
 import Eval from './Eval.jsx';
 import CheckAnswer from './CheckAnswer.jsx';
+import PlansVsReality from './PlansVsReality.jsx';
 
 /**
  * Groundcheck overview (a Jira global page).
@@ -84,6 +85,7 @@ export default function Dashboard() {
           <>
             <Lead data={data} totals={totals} checked={checked} wrong={wrong} />
             <CheckAnswer onChecked={load} />
+            <PlansVsReality reloadKey={data?.at} />
             <div className="grid">
               <section className="panel span-8 stretch" aria-labelledby="daily-title">
                 <div className="panel__head">

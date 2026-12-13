@@ -44,6 +44,15 @@ Example, from the Groundcheck agent in Rovo:
 - **Jira dashboard page:** paste any text into **Check an answer** and get a
   verdict per claim without opening Rovo; site-wide counts of verified and
   contradicted claims (counts only); your own receipts; and the accuracy tests.
+- **Check a Confluence page:** in **Check an answer**, switch to *Confluence
+  page* and paste a page link or title. Every claim on the page is checked
+  against every *other* page and Jira, so an AI-written page can be checked
+  before it is shared, and an old plan before anyone relies on it.
+- **Plans vs reality:** the pages that keep disagreeing with live Jira in
+  *Sources disagree* verdicts over the last 30 days, ranked. Jira changes as
+  work happens and plans don't, so these are the pages to update before the
+  next AI answer repeats them. Built from everyone's checks, but each person
+  sees only pages they can read, and no one's claim text.
 - **One installation:** Groundcheck installs in Jira and connects to
   Confluence (`app.compatibility`), so there is one Rovo agent and one store
   of receipts for both products.

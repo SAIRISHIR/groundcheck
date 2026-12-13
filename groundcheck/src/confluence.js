@@ -83,6 +83,17 @@ async function runCql(cql, limit) {
 }
 
 /**
+ * Can the current user read this page? Used to decide whether a page from
+ * the site-wide Plans vs reality list may be shown to them.
+ */
+export async function canReadPage(id) {
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${id}`);
+  if (!res.ok) return null;
+  const page = await res.json();
+  return { id: String(page.id), title: page.title, url: page._links?.webui ? `/wiki${page._links.webui}` : null };
+}
+
+/**
  * Read one page's text and metadata.
  * @returns {Promise<null | {id, title, text, url, lastUpdated}>}
  */
