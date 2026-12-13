@@ -21,6 +21,8 @@ Groundcheck works on any Jira site with Rovo; no demo data is needed.
    from this site*, then *Run test*. Groundcheck builds true claims from your
    recent issues, pages and teams, plus copies with one value changed, and
    shows how many it judged correctly.
+   The page opens on the **live view**: each check you run in the next steps
+   flows from its source, through Groundcheck, into its verdict.
 3. **Check any text.** On the same page, paste any AI answer or status update
    into **Check an answer** and select *Check*. Each claim gets a verdict,
    evidence and a receipt.

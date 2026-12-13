@@ -41,6 +41,14 @@ Example, from the Groundcheck agent in Rovo:
   over MCP, as the signed-in user.
 - **Jira issue panel:** the issue's live status and assignee, whether Teamwork
   Graph agrees, and your past checks about that issue.
+- **Live home screen:** the Groundcheck page in Jira opens on Groundcheck
+  working live. Every check anyone runs on the site flows as a dot from its
+  source (Jira, Confluence, Teamwork Graph), through Groundcheck, into its
+  verdict, whose 30-day count ticks up as the dot lands, beside a running
+  list of the latest checks. The page asks for new checks every 10 seconds
+  (one small database read, no AI call) and pauses while the tab is hidden.
+  Other people's checks show only the verdict and a page you can read, never
+  what they typed. Motion follows the system's "reduce motion" setting.
 - **Jira dashboard page:** paste any text into **Check an answer** and get a
   verdict per claim without opening Rovo; site-wide counts of verified and
   contradicted claims (counts only); your own receipts; and the accuracy tests.

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
 import {
   CHECKERS,
@@ -21,12 +21,16 @@ import { Composition, DailyVerdicts } from './charts.jsx';
 import Eval from './Eval.jsx';
 import CheckAnswer from './CheckAnswer.jsx';
 import PlansVsReality from './PlansVsReality.jsx';
+import LiveHero from './LiveHero.jsx';
+import { CountUp, Reveal } from './motion.jsx';
 
 /**
  * Groundcheck overview (a Jira global page).
  *
  * The screen's one question: how often are the AI answers people check wrong,
- * and which claims? The lead figure answers it; everything below is evidence.
+ * and which claims? It opens with Groundcheck working live (LiveHero), then
+ * the lead figure answers the question; everything below is evidence, each
+ * section rising into place as it scrolls into view.
  *
  * Site-wide blocks are counts only. The receipts are the current user's own,
  * because a receipt can quote a page only its author may read.
@@ -36,9 +40,13 @@ export default function Dashboard() {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  // LiveHero puts its "poll now" function here, so a finished check shows up
+  // in the live view at once instead of at the next poll.
+  const refreshLive = useRef(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  // `quiet` reloads (new live activity) keep the refresh button still.
+  const load = useCallback((quiet = false) => {
+    if (quiet !== true) setLoading(true);
     setError(null);
     // The dashboard and the source probes load independently: a slow source
     // must not hold back the numbers.
@@ -51,7 +59,12 @@ export default function Dashboard() {
       .catch(() => setStatus({ failed: true }));
   }, []);
 
-  useEffect(load, [load]);
+  useEffect(() => load(), [load]);
+  const reloadQuietly = useCallback(() => load(true), [load]);
+  const afterCheck = useCallback(() => {
+    load(true);
+    refreshLive.current?.();
+  }, [load]);
 
   const totals = useMemo(() => {
     const t = Object.fromEntries(VERDICT_ORDER.map((v) => [v, 0]));
@@ -63,29 +76,35 @@ export default function Dashboard() {
 
   return (
     <div className="term">
-      <TermBar status={status} onRefresh={load} loading={loading} at={data?.at} />
+      <TermBar status={status} onRefresh={() => load()} loading={loading} at={data?.at} />
       <main className="canvas">
-        <div className="title-row">
-          <div>
-            <h1>Claim ledger</h1>
-            <p>{data ? finding(totals, checked, data.sources) : <Skel w={360} h={14} />}</p>
-          </div>
-        </div>
+        <LiveHero
+          finding={data ? finding(totals, checked, data.sources) : <Skel w={360} h={14} />}
+          onActivity={reloadQuietly}
+          refreshRef={refreshLive}
+        />
 
         {error ? (
           <section className="panel panel__body">
             <div className="error-line">
               Couldn’t load the ledger: {error}.{' '}
-              <button className="text-button" onClick={load}>
+              <button className="text-button" onClick={() => load()}>
                 Retry
               </button>
             </div>
           </section>
         ) : (
           <>
-            <Lead data={data} totals={totals} checked={checked} wrong={wrong} />
-            <CheckAnswer onChecked={load} />
-            <PlansVsReality reloadKey={data?.at} />
+            <Reveal>
+              <Lead data={data} totals={totals} checked={checked} wrong={wrong} />
+            </Reveal>
+            <Reveal>
+              <CheckAnswer onChecked={afterCheck} />
+            </Reveal>
+            <Reveal>
+              <PlansVsReality reloadKey={data?.at} />
+            </Reveal>
+            <Reveal>
             <div className="grid">
               <section className="panel span-8 stretch" aria-labelledby="daily-title">
                 <div className="panel__head">
@@ -101,11 +120,16 @@ export default function Dashboard() {
               </section>
               <Sources data={data} />
             </div>
-            <Receipts data={data} />
+            </Reveal>
+            <Reveal>
+              <Receipts data={data} />
+            </Reveal>
           </>
         )}
 
-        <Eval />
+        <Reveal>
+          <Eval />
+        </Reveal>
       </main>
     </div>
   );
@@ -200,7 +224,13 @@ function Lead({ data, totals, checked, wrong }) {
     <section className="panel lead" aria-label="Last 30 days, whole site">
       <div className="lead__answer">
         <div className="lead__label">Wrong or disputed</div>
-        <div className="lead__figure lead__figure--accent">{data ? pct(wrong, checked) : <Skel w={140} h={34} />}</div>
+        <div className="lead__figure lead__figure--accent">
+          {data ? (
+            checked > 0 ? <CountUp value={(100 * wrong) / checked} format={(n) => `${n.toFixed(1)}%`} /> : pct(wrong, checked)
+          ) : (
+            <Skel w={140} h={34} />
+          )}
+        </div>
         <div className="lead__sub">
           {data ? (
             <>
@@ -215,7 +245,7 @@ function Lead({ data, totals, checked, wrong }) {
         <div className="kpis">
           <div className="kpi">
             <div className="kpi__label">Claims checked</div>
-            <div className="kpi__value">{data ? checked : <Skel w={40} h={20} />}</div>
+            <div className="kpi__value">{data ? <CountUp value={checked} /> : <Skel w={40} h={20} />}</div>
             <div className="kpi__sub kpi__sub--text">whole site</div>
           </div>
           {cells.map(({ key }) => (
@@ -224,7 +254,7 @@ function Lead({ data, totals, checked, wrong }) {
                 <Swatch verdict={key} />
                 {VERDICTS[key].label}
               </div>
-              <div className="kpi__value">{data ? totals[key] : <Skel w={40} h={20} />}</div>
+              <div className="kpi__value">{data ? <CountUp value={totals[key]} /> : <Skel w={40} h={20} />}</div>
               <div className="kpi__sub">{data ? pct(totals[key], checked) : ''}</div>
             </div>
           ))}

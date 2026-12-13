@@ -12,7 +12,8 @@ import {
   verdictCounts,
   verdictTimeline,
   checkerStats,
-  conflictReceipts,
+  planReceipts,
+  recentReceipts,
   purgeOldReceipts,
   reportAndEraseClosedAccounts,
   RETENTION_DAYS,
@@ -22,6 +23,7 @@ import { kvs } from '@forge/kvs';
 import { baselineCheckers, checkers, checkAndRecord } from './actions.js';
 import { extractClaims, MAX_TEXT } from './extract.js';
 import { stalePages, parsePageRef } from './plans.js';
+import { LIVE_LIMIT, parseSince, toLiveEvent } from './live.js';
 import { canReadPage, readPage, searchPages } from './confluence.js';
 import { normaliseClaims } from './text.js';
 import { EVAL_SET } from './evalSet.js';
@@ -244,7 +246,7 @@ resolver.define('extractPageClaims', async ({ payload }) => {
 // ---------------------------------------------------------------------------
 
 resolver.define('getPlansVsReality', async () => {
-  const ranked = stalePages(await conflictReceipts(30)).slice(0, 15);
+  const ranked = stalePages(await planReceipts(30)).slice(0, 15);
   const visible = await Promise.all(
     ranked.map(async (p) => {
       const now = await canReadPage(p.id).catch(() => null);
@@ -252,6 +254,47 @@ resolver.define('getPlansVsReality', async () => {
     })
   );
   return { pages: visible.filter(Boolean).slice(0, 10), days: 30, at: new Date().toISOString() };
+});
+
+// ---------------------------------------------------------------------------
+// Live feed for the home screen (live.js). The page asks every few seconds
+// for what is new since its last request ("since"), so each request is one
+// small indexed read and no AI call. Other people's checks carry no claim
+// text, and a page name only when the viewer can read that page.
+// ---------------------------------------------------------------------------
+
+resolver.define('getLiveFeed', async ({ payload, context }) => {
+  const now = new Date();
+  const [rows, counts] = await Promise.all([
+    recentReceipts(context.accountId, parseSince(payload?.since, now), LIVE_LIMIT),
+    verdictCounts(),
+  ]);
+  const events = rows.map(toLiveEvent);
+
+  // Pages from other people's checks: keep the name only if this viewer can
+  // read the page now (at most 8 lookups per request; the rest lose the name).
+  const others = [...new Set(events.filter((e) => !e.mine && e.page).map((e) => e.page.id))].slice(0, 8);
+  const readable = new Map(
+    await Promise.all(others.map(async (id) => [id, await canReadPage(id).catch(() => null)]))
+  );
+  for (const e of events) {
+    if (!e.page) continue;
+    if (e.mine) {
+      if (!e.page.title) e.page = null; // a page id alone tells the viewer nothing
+      continue;
+    }
+    const current = readable.get(e.page.id);
+    e.page = current ? { id: current.id, title: current.title, url: current.url } : null;
+  }
+
+  return {
+    events,
+    counts,
+    at: now.toISOString(),
+    // The next request asks from a few seconds back, so a check saved while
+    // this one ran is not missed; the page drops events it already has.
+    next: new Date(now.getTime() - 5000).toISOString(),
+  };
 });
 
 // ---------------------------------------------------------------------------

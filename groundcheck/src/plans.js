@@ -15,17 +15,52 @@
 /**
  * Rank Confluence pages by how often they disagreed with other records.
  *
- * @param {Array<{verdict: string, createdAt?: string, evidence?: {items?: Array}}>} receipts
- *   receipts with verdict "conflict" (others are ignored)
+ * Two kinds of receipt count:
+ *  - "Sources disagree": every page quoted on one side, against the records
+ *    on the other side.
+ *  - "Contradicted" from "Check a Confluence page" (evidence.sourcePage): the
+ *    checked page made the claim, and the records quoted against it are the
+ *    other side. Other "Contradicted" receipts say nothing about a page and
+ *    are ignored.
+ *
+ * @param {Array<{verdict: string, createdAt?: string, evidence?: {items?: Array, sourcePage?: {id: string}}}>} receipts
  * @returns {Array<{id: string, title: string, url: string|null, archived: boolean,
  *   vsJira: number, vsPages: number, total: number, lastSeen: string|null}>}
  *   most disagreements with live Jira first
  */
 export function stalePages(receipts) {
   const pages = new Map();
+
+  // Add one disagreement for `page` against the `opposite` records.
+  const bump = (page, opposite, createdAt) => {
+    const entry = pages.get(String(page.id)) ?? {
+      id: String(page.id),
+      title: String(page.title ?? 'Untitled'),
+      url: page.url ?? null,
+      archived: Boolean(page.archived),
+      vsJira: 0,
+      vsPages: 0,
+      total: 0,
+      lastSeen: null,
+    };
+    if (opposite.some((i) => i.kind === 'jira')) entry.vsJira += 1;
+    if (opposite.some((i) => i.kind !== 'jira')) entry.vsPages += 1;
+    entry.total += 1;
+    const at = createdAt ? String(createdAt) : null;
+    if (at && (!entry.lastSeen || at > entry.lastSeen)) entry.lastSeen = at;
+    pages.set(entry.id, entry);
+  };
+
   for (const r of receipts ?? []) {
-    if (r?.verdict !== 'conflict') continue;
     const items = Array.isArray(r?.evidence?.items) ? r.evidence.items : [];
+    const source = r?.evidence?.sourcePage;
+
+    if (r?.verdict === 'contradicted' && source?.id) {
+      const against = items.filter((i) => i && i.stance === 'contradicts' && String(i.id) !== String(source.id));
+      if (against.length > 0) bump(source, against, r.createdAt);
+      continue;
+    }
+    if (r?.verdict !== 'conflict') continue;
     // Count each page at most once per receipt, even if it was quoted twice.
     const seen = new Set();
     for (const page of items) {
@@ -34,23 +69,7 @@ export function stalePages(receipts) {
       const opposite = items.filter((i) => i && i.id !== page.id && i.stance && i.stance !== page.stance);
       if (opposite.length === 0) continue;
       seen.add(page.id);
-
-      const entry = pages.get(page.id) ?? {
-        id: String(page.id),
-        title: String(page.title ?? 'Untitled'),
-        url: page.url ?? null,
-        archived: Boolean(page.archived),
-        vsJira: 0,
-        vsPages: 0,
-        total: 0,
-        lastSeen: null,
-      };
-      if (opposite.some((i) => i.kind === 'jira')) entry.vsJira += 1;
-      if (opposite.some((i) => i.kind !== 'jira')) entry.vsPages += 1;
-      entry.total += 1;
-      const at = r.createdAt ? String(r.createdAt) : null;
-      if (at && (!entry.lastSeen || at > entry.lastSeen)) entry.lastSeen = at;
-      pages.set(page.id, entry);
+      bump(page, opposite, r.createdAt);
     }
   }
   return [...pages.values()].sort(

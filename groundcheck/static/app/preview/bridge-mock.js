@@ -101,12 +101,74 @@ const handlers = {
       setTimeout(() => res({ id, got: c.accept[0], pass: true, ms: c.checker === 'doc' ? 5200 : 480 }), 80);
     }),
   extractClaims: () => ({ ok: true, claims: sampleClaims }),
-  checkClaim: ({ claim }) =>
+  checkClaim: ({ claim, excludePageId }) =>
     new Promise((res) => {
       const r = mine.find((m) => m.claim.startsWith(claim.input.claimedValue ? `${claim.input.issueKey}` : claim.input.claim ?? claim.input.person));
-      setTimeout(() => res({ verdict: r?.verdict ?? 'not_recorded', reason: 'Sample result for the local preview.', evidence: r?.evidence ?? null, checkedBy: r?.checker, latencyMs: r?.latencyMs ?? 700 }), 300);
+      let verdict = r?.verdict ?? 'not_recorded';
+      let evidence = r?.evidence ?? null;
+      // Like the real checker: a page's own claims are never evidence for
+      // themselves, so drop that page and decide again from what is left.
+      if (excludePageId && evidence?.items) {
+        const items = evidence.items.filter((i) => i.id !== excludePageId);
+        const yes = items.some((i) => i.stance === 'supports');
+        const no = items.some((i) => i.stance === 'contradicts');
+        verdict = yes && no ? 'conflict' : no ? 'contradicted' : yes ? 'verified' : 'not_recorded';
+        evidence = items.length ? { ...evidence, items, sourcePage: { id: excludePageId, title: 'Checkout v2 decisions log' } } : null;
+      }
+      const result = { verdict, reason: 'Sample result for the local preview.', evidence, checkedBy: r?.checker ?? 'confluence-judge', latencyMs: r?.latencyMs ?? 700 };
+      // Your check joins the live feed, as a real receipt would.
+      liveQueue.push(liveEvent({ verdict, checker: result.checkedBy, claim: sampleClaims.find((c) => JSON.stringify(c.input) === JSON.stringify(claim.input))?.claim ?? claim.input?.claim, evidence, mine: true, ms: result.latencyMs }));
+      setTimeout(() => res(result), 300);
     }),
 };
+
+// ---------------------------------------------------------------------------
+// Live feed for the preview. The first request returns the sample receipts
+// (half of them as other people's checks: no claim text); after that, each
+// request sometimes brings a new check, so the home screen can be seen moving.
+// ---------------------------------------------------------------------------
+let liveSeq = 0;
+const liveQueue = [];
+function liveEvent({ verdict, checker, claim = null, evidence = null, mine: isMine = false, ms = 900, at = new Date().toISOString() }) {
+  const page = evidence?.sourcePage ?? evidence?.items?.find((i) => i.kind !== 'jira') ?? null;
+  return {
+    id: `live${++liveSeq}`, at, checker, verdict, ms, mine: isMine,
+    claim: isMine ? claim : null,
+    page: page ? { id: page.id, title: page.title ?? null, url: null } : null,
+  };
+}
+const LIVE_SAMPLES = [
+  { verdict: 'contradicted', checker: 'jira-exact' },
+  { verdict: 'verified', checker: 'jira-exact' },
+  { verdict: 'verified', checker: 'teamwork-graph' },
+  { verdict: 'conflict', checker: 'confluence-judge', evidence: mine[0].evidence },
+  { verdict: 'contradicted', checker: 'confluence-judge', evidence: mine[6].evidence },
+  { verdict: 'verified', checker: 'confluence-judge', evidence: mine[2].evidence },
+  { verdict: 'not_recorded', checker: 'confluence-judge' },
+];
+let liveCalls = 0;
+function liveFeed() {
+  liveCalls += 1;
+  let events;
+  if (liveCalls === 1) {
+    events = mine.slice(0, 10).map((r, i) => ({
+      ...liveEvent({ verdict: r.verdict, checker: r.checker, claim: r.claim, evidence: r.evidence, mine: i % 2 === 0, ms: r.latencyMs }),
+      at: new Date(r.createdAt.replace(' ', 'T') + 'Z').toISOString(),
+    }));
+  } else {
+    events = liveQueue.splice(0).reverse(); // newest first, like the server
+    if (Math.random() < 0.65) events.unshift(liveEvent(LIVE_SAMPLES[Math.floor(Math.random() * LIVE_SAMPLES.length)]));
+    // Keep the site-wide counts in step with the new checks.
+    for (const e of events) {
+      const c = counts.find((x) => x.checker === e.checker && x.verdict === e.verdict);
+      if (c) c.count += 1;
+      else counts.push({ checker: e.checker, verdict: e.verdict, count: 1 });
+    }
+  }
+  const now = new Date();
+  return { events, counts: counts.map((c) => ({ ...c })), at: now.toISOString(), next: now.toISOString() };
+}
+handlers.getLiveFeed = liveFeed;
 
 // A live self-test as the backend would build it from this site.
 const selfTest = {

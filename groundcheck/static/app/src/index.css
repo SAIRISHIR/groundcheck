@@ -139,7 +139,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
  * Grid: 12 columns, 16px gap. Rows below use spans 12, 8+4 and 7+5, so every
  * panel lands on the canvas's left and right edges.
  * ---------------------------------------------------------------------- */
-.canvas { padding: 20px var(--pad) 40px; display: grid; gap: var(--gap); max-width: 1440px; }
+.canvas { padding: 20px var(--pad) 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); max-width: 1440px; }
 .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 4px; }
 .title-row h1 { font-size: var(--fs-title); line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .title-row p { color: var(--muted); margin-top: 4px; max-width: 96ch; }
@@ -374,11 +374,89 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .check .evidence { margin-top: 8px; }
 
 /* ------------------------------------------------------------------------
+ * Hero: Groundcheck working, live. A dotted field, the headline, and the
+ * river (sources -> Groundcheck -> verdicts) with real checks as dots,
+ * beside the running list of checks. Motion only shows real activity, except
+ * the slow current on the lanes and the scanning ring, which say "listening".
+ * ---------------------------------------------------------------------- */
+.hero {
+  position: relative; overflow: hidden;
+  padding: 26px var(--card-pad) 22px;
+  background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-card);
+}
+.hero__top { display: flex; align-items: center; gap: 12px; }
+.hero__title {
+  margin-top: 14px; max-width: 30ch;
+  font-size: 34px; line-height: 42px; font-weight: 600; letter-spacing: -0.025em;
+}
+.hero__title em { font-style: normal; color: var(--accent); }
+.hero__sub { margin-top: 10px; color: var(--muted); max-width: 90ch; }
+.hero__stage { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: var(--gap); margin-top: 24px; align-items: stretch; }
+
+.live-badge { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--muted); }
+.live-badge__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--verified); flex: none; }
+.live-badge__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.live-badge--connecting .live-badge__dot, .live-badge--paused .live-badge__dot { background: var(--unrecorded); }
+.live-badge--error .live-badge__dot { background: var(--contradicted); }
+.live-badge--paused .live-badge__dot::after { animation: none; }
+@keyframes ping { 75%, 100% { transform: scale(2.8); opacity: 0; } }
+
+.river-wrap { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--ground); padding: 8px 8px 6px; }
+.river { display: block; width: 100%; height: auto; }
+.river__grid { fill: var(--grid); }
+.river__caption { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 2px 10px 0; color: var(--faint); font-size: 11px; }
+.river__caption span:nth-child(2) { text-align: center; }
+.river__caption span:last-child { text-align: right; }
+.river .lane { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.river .lane-flow { fill: none; stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 2 12; opacity: 0.55; animation: flow 1.8s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+.river .node > rect:first-child { fill: var(--raised); stroke: var(--border); }
+.river .node__label { fill: var(--text); font: 500 13px var(--font); }
+.river .node__sub { fill: var(--faint); font: 11px var(--font); }
+.river .bin__count { fill: var(--text); font: 500 16px var(--mono); }
+.river .flash { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; animation: flash 0.9s ease-out 1; }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.river .core__disc { fill: var(--surface); stroke: var(--control); }
+.river .core__ring { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 9; opacity: 0.7; transform-origin: 380px 160px; animation: spin 16s linear infinite; }
+.river .core__label { fill: var(--muted); font: 500 11px var(--font); letter-spacing: 0.02em; }
+.river .core__pulse { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; transform-origin: 380px 160px; animation: corepulse 1s ease-out 1; }
+@keyframes corepulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
+.particle circle { fill: var(--text); }
+.particle[data-phase='out'] circle { fill: var(--p-color); }
+
+.feed { display: flex; flex-direction: column; min-width: 0; background: var(--ground); border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.feed__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 10px 14px; border-bottom: 1px solid var(--rule); color: var(--text); font-weight: 500; }
+.feed__head .faint { font-weight: 400; font-size: var(--fs-small); }
+.feed__list { list-style: none; margin: 0; padding: 0; flex: 1; overflow: hidden; }
+.feed__row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+.feed__row:last-child { border-bottom: 0; }
+.feed__row.is-new { animation: slidein 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1; }
+@keyframes slidein { from { opacity: 0; transform: translateY(-12px); background: var(--raised); } to { opacity: 1; transform: none; } }
+.feed__dot { width: 8px; height: 8px; border-radius: 2px; margin-top: 6px; }
+.feed__main { min-width: 0; }
+.feed__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed__verdict { font-weight: 500; }
+.feed__you { margin-left: 6px; height: 16px; }
+.feed__what { color: var(--muted); font-size: var(--fs-small); line-height: 16px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed__time { color: var(--faint); font: 11px var(--mono); white-space: nowrap; margin-top: 2px; }
+.feed__empty { padding: 14px; color: var(--muted); flex: 1; }
+.feed__foot { padding: 8px 14px; border-top: 1px solid var(--rule); color: var(--faint); font-size: 11px; line-height: 15px; }
+
+/* Sections rise into place the first time they scroll into view (motion.jsx). */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* A one-line field in the textarea's style (the page link in Check an answer). */
+.input { min-height: 0; height: 36px; resize: none; padding: 7px 12px; }
+
+/* ------------------------------------------------------------------------
  * Responsive: tablet stacks the side panels; phone turns tables into
  * two-line rows and the KPI strip into a 2-column grid.
  * ---------------------------------------------------------------------- */
 @media (max-width: 1100px) {
   .span-8, .span-7, .span-5, .span-4 { grid-column: span 12; }
+  .hero__stage { grid-template-columns: 1fr; }
   .status-line .status-item__ms { display: none; }
 }
 @media (max-width: 860px) {
@@ -398,6 +476,8 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 }
 @media (max-width: 640px) {
   :root { --pad: 16px; --card-pad: 16px; }
+  .hero__title { font-size: 25px; line-height: 32px; }
+  .river__caption { display: none; }
   .title-row { flex-direction: column; align-items: flex-start; }
   .table--stack thead { display: none; }
   .table--stack tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 10px var(--card-pad); border-bottom: 1px solid var(--rule); }

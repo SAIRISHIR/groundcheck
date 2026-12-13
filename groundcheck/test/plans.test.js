@@ -48,3 +48,19 @@ test('page links, ids and titles are told apart', () => {
   assert.equal(parsePageRef('https://example.com/not-a-page'), null);
   assert.equal(parsePageRef(''), null);
 });
+
+test('a page checked with "Confluence page" is counted when Jira contradicts its claim', () => {
+  const ranked = stalePages([
+    // The decisions log's own claim, contradicted by Jira: counts against the page.
+    { verdict: 'contradicted', createdAt: '2026-12-05 09:00:00', evidence: { sourcePage: { id: '3342338' }, items: [jiraDone] } },
+    // An ordinary Contradicted (pasted text): says nothing about a page.
+    { verdict: 'contradicted', evidence: { items: [rollout] } },
+    // A page claim that came back verified: nothing to count.
+    { verdict: 'verified', evidence: { sourcePage: { id: '3342338' }, items: [{ ...jiraDone, stance: 'supports' }] } },
+  ]);
+  assert.equal(ranked.length, 1);
+  assert.equal(ranked[0].id, '3342338');
+  assert.equal(ranked[0].vsJira, 1);
+  assert.equal(ranked[0].vsPages, 0);
+  assert.equal(ranked[0].lastSeen, '2026-12-05 09:00:00');
+});

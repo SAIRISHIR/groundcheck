@@ -200,18 +200,21 @@ export async function checkerStats() {
 }
 
 /**
- * Recent "Sources disagree" verdicts from the document checker, site-wide,
- * for the Plans vs reality report (plans.js). Only the verdict, time and
- * evidence are read: never the claim text or who asked. The resolver shows a
- * page from this list only to people who can read that page.
+ * Recent document-checker verdicts that say a page may be out of date, for
+ * the Plans vs reality report (plans.js): every "Sources disagree", and every
+ * "Contradicted" from checking a page's own claims (evidence.sourcePage).
+ * Only the verdict, time and evidence are read: never the claim text or who
+ * asked. The resolver shows a page from this list only to people who can
+ * read that page.
  */
-export async function conflictReceipts(days = 30) {
+export async function planReceipts(days = 30) {
   await ensureSchema();
   const since = toSqlDate(new Date(Date.now() - Math.max(1, Math.min(days, 90)) * 24 * 3600 * 1000));
   const { rows } = await sql
     .prepare(
       `SELECT verdict, created_at, evidence FROM receipts
-       WHERE checker = 'confluence-judge' AND verdict = 'conflict' AND created_at >= ?
+       WHERE checker = 'confluence-judge' AND created_at >= ?
+         AND (verdict = 'conflict' OR (verdict = 'contradicted' AND evidence LIKE '%"sourcePage"%'))
        ORDER BY created_at DESC LIMIT 1000`
     )
     .bindParams(since)
@@ -221,6 +224,28 @@ export async function conflictReceipts(days = 30) {
     createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
     evidence: r.evidence ? safeJson(r.evidence) : null,
   }));
+}
+
+/**
+ * The newest receipts on the whole site since `since` (SQL date text), for
+ * the live feed (live.js). Claim text is read only for the viewer's own rows;
+ * for everyone else's it is never selected. Who asked is never returned, only
+ * whether it was the viewer.
+ */
+export async function recentReceipts(accountId, since, limit = 30) {
+  await ensureSchema();
+  const n = Math.max(1, Math.min(Number(limit) || 30, 50));
+  const { rows } = await sql
+    .prepare(
+      `SELECT id, created_at, checker, verdict, latency_ms, evidence,
+              CASE WHEN account_id = ? THEN 1 ELSE 0 END AS mine,
+              CASE WHEN account_id = ? THEN claim ELSE NULL END AS claim
+       FROM receipts WHERE created_at >= ?
+       ORDER BY created_at DESC LIMIT ${n}`
+    )
+    .bindParams(accountId, accountId, since)
+    .execute();
+  return rows.map((r) => ({ ...r, evidence: r.evidence ? safeJson(r.evidence) : null }));
 }
 
 /**

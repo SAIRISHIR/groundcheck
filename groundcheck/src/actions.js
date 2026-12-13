@@ -160,7 +160,11 @@ async function checkDocClaim(payload, judge = judgeClaim) {
   }
 
   const result = await judge(claim, [...pages, ...issues]);
-  return verdict(result.verdict, result.reason, result.evidence, by);
+  // Remember which page's claim this was, so Plans vs reality can count a
+  // Contradicted claim against that page (plans.js). Only the id is stored;
+  // the report looks the title up again, as each viewer.
+  const evidence = excludePageId ? { ...(result.evidence ?? {}), sourcePage: { id: excludePageId } } : result.evidence;
+  return verdict(result.verdict, result.reason, evidence, by);
 }
 
 // Turn a person's name into a Jira account, as the user. Returns null when

@@ -4,7 +4,8 @@ import { Skel, shortTime } from './ui.jsx';
 
 /**
  * Plans vs reality: Confluence pages that keep disagreeing with live Jira
- * (or with other pages) in "Sources disagree" verdicts, last 30 days.
+ * (or with other pages), last 30 days: in "Sources disagree" verdicts, and
+ * in claims found wrong when the page itself was checked.
  * Built from everyone's checks, but each person only sees pages they can
  * read, and never anyone's claim text.
  */
@@ -32,8 +33,9 @@ export default function PlansVsReality({ reloadKey }) {
       </div>
       <div className="panel__body" style={{ paddingTop: 0 }}>
         <p className="muted small" style={{ marginBottom: 12 }}>
-          Every <em>Sources disagree</em> verdict where a page says one thing and Jira shows another. Jira changes as work
-          happens and plans don’t, so these pages are the ones to update before the next AI answer repeats them.
+          Built from every <em>Sources disagree</em> verdict, and every claim found wrong when a page was checked with{' '}
+          <em>Confluence page</em> above. Jira changes as work happens and plans don’t, so these pages are the ones to
+          update before the next AI answer repeats them.
         </p>
         {error ? (
           <div className="error-line">

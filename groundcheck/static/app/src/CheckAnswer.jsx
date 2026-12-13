@@ -97,8 +97,7 @@ export default function CheckAnswer({ onChecked }) {
             </label>
             <input
               id="page-ref"
-              className="textarea"
-              style={{ height: 36 }}
+              className="textarea input"
               maxLength={500}
               value={pageRef}
               placeholder="https://your-site.atlassian.net/wiki/spaces/…/pages/…"
