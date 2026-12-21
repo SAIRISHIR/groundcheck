@@ -239,6 +239,18 @@ function River({ incoming, totals, reduced }) {
           <pattern id="river-dots" width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="1" cy="1" r="1" className="river__grid" />
           </pattern>
+          {/* Light behind the boxes: a wide blur of a coloured copy of each box. */}
+          <filter id="river-glow" x="-40%" y="-80%" width="180%" height="260%">
+            <feGaussianBlur stdDeviation="12" />
+          </filter>
+          {/* Light around each moving dot: its own blur under the sharp dot. */}
+          <filter id="dot-glow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
         <rect x="0" y="0" width="760" height="320" fill="url(#river-dots)" />
 
@@ -258,8 +270,9 @@ function River({ incoming, totals, reduced }) {
 
         {/* Sources. */}
         {SOURCES.map((s) => (
-          <g key={s.key} className="node" transform={`translate(18 ${s.y - 24})`}>
-            <rect width="164" height="48" rx="6" />
+          <g key={s.key} className="node node--source" transform={`translate(18 ${s.y - 24})`}>
+            <rect width="164" height="48" rx="6" className="node__halo node__halo--source" filter="url(#river-glow)" />
+            <rect width="164" height="48" rx="6" className="node__box" />
             <text x="14" y="21" className="node__label">
               {s.label}
             </text>
@@ -272,6 +285,7 @@ function River({ incoming, totals, reduced }) {
 
         {/* Groundcheck in the middle: a slow scanning ring, a pulse per check. */}
         <g className="core">
+          <circle cx={CORE.x} cy={CORE.y} r={CORE.r + 6} className="core__halo" filter="url(#river-glow)" />
           <circle cx={CORE.x} cy={CORE.y} r={CORE.r + 12} className="core__ring" />
           <circle cx={CORE.x} cy={CORE.y} r={CORE.r} className="core__disc" />
           <g transform={`translate(${CORE.x - 15} ${CORE.y - 26}) scale(1.5)`}>
@@ -293,7 +307,8 @@ function River({ incoming, totals, reduced }) {
           const n = totals ? Math.max(0, totals[b.verdict] - pending(b.verdict)) : null;
           return (
             <g key={b.verdict} className="node bin" transform={`translate(${BIN_LEFT} ${b.y - 24})`}>
-              <rect width="160" height="48" rx="6" />
+              <rect width="160" height="48" rx="6" className="node__halo" filter="url(#river-glow)" style={{ fill: v.mark }} />
+              <rect width="160" height="48" rx="6" className="node__box" />
               <rect width="3" height="48" className="bin__stripe" style={{ fill: v.mark }} />
               <text x="16" y="29" className="node__label">
                 {v.label}
@@ -433,7 +448,7 @@ function Feed({ events, replayed, loading }) {
             const isNew = known.current && !known.current.has(e.id);
             return (
               <li key={e.id} className={`feed__row${isNew ? ' is-new' : ''}`}>
-                <span className="feed__dot" style={{ background: v.mark ?? 'var(--faint)' }} aria-hidden="true" />
+                <span className="feed__dot" style={{ background: v.mark ?? 'var(--faint)', color: v.mark ?? 'var(--faint)' }} aria-hidden="true" />
                 <div className="feed__main">
                   <div className="feed__line">
                     <span className="feed__verdict">{v.label}</span>

@@ -1,6 +1,7 @@
-# Groundcheck demo video script (about 4 minutes)
+# Groundcheck demo video script (about 4½ minutes, keep it under 5)
 
-Record at 1920×1080 in Jira on the demo site, light theme, browser zoom 110%.
+Record at 1920×1080 in Jira on the demo site, Jira's dark theme (it matches
+Groundcheck's own dark screens), browser zoom 110%.
 Close other tabs and notifications. Say the lines in quotes; the rest is what
 to show.
 
@@ -51,24 +52,40 @@ that every quote is word for word in the document and about the claim, throws
 away the rest, and computes the verdict. A made-up quote can't get through,
 and neither can an injected instruction."
 
-## 2:30–3:15 Receipts in Jira
+## 2:30–3:15 The live view
+
+Open the Groundcheck page (Apps → Groundcheck). Let the river play for two
+seconds: dots flow from Jira, Confluence and Teamwork Graph through
+Groundcheck into their verdicts.
+
+"This is every check on the site, live. Each dot is one claim, coloured by
+its verdict, and the counters tick up as it lands. Other people's checks show
+only the verdict, never what they typed."
+
+In **Check an answer**, switch to **Confluence page**, paste the *Checkout v2
+decisions log* link and select *Check*. Watch its claims flow into the river
+and slide into **Latest checks**.
+
+"Now a whole page, checked against the rest of the site." Scroll to **Plans
+vs reality**: the decisions log is listed. "Jira moves on and plans don't.
+This tells you which pages to fix before the next AI answer repeats them."
+
+## 3:15–3:35 Receipts in Jira
 
 Open DEMO-8. Show the Groundcheck issue panel: live status and assignee,
 "Teamwork Graph agrees", and the receipts from the checks just made.
+"Receipts are private to whoever made them, because they can quote pages
+others can't read, and they're deleted after 90 days."
 
-Open the Groundcheck page (Apps → Groundcheck): counts of wrong claims caught,
-your receipts. "Receipts are private to whoever made them, because they can
-quote pages others can't read, and they're deleted after 90 days."
-
-## 3:15–3:45 Accuracy
+## 3:35–4:05 Accuracy
 
 Scroll to **Accuracy**. On **Your site (live)**, press **Build test from this
 site**, then **Run test**, and let it fill in (speed up the recording). "It
 builds its own test from this site's issues, pages and teams, true facts and
-copies with one value changed. 24 out of 24." Switch to **Demo data**: "And 65
-hand-written claims full of traps. 65 out of 65."
+copies with one value changed." Read out the score on screen. Switch to **Demo data**: "And 65
+hand-written claims full of traps." Read out that score too.
 
-## 3:45–4:10 Everywhere
+## 4:05–4:30 Everywhere
 
 Show the agent's skill and the MCP endpoint (Claude Code with the
 `groundcheck` MCP server calling `verify-jira-claim`, if signed in).

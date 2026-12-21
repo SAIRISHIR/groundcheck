@@ -74,7 +74,7 @@ export default function CheckAnswer({ onChecked }) {
   const busy = phase === 'splitting' || phase === 'checking';
 
   return (
-    <section className="panel" aria-labelledby="check-title">
+    <section className="panel glow-amber" aria-labelledby="check-title">
       <div className="panel__head">
         <h2 className="panel__title" id="check-title">
           Check an answer

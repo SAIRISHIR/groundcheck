@@ -167,7 +167,8 @@ production deploy.*
 | Teamwork Graph | 3 | 3 |
 | **Total** | **65** | **65** |
 
-Results from 23 November 2026 (app version 5.16.0); the live self-test scored
+Results from 23 November 2026 (app version 5.16.0), before the page check and
+the live screen were added; re-run after each production deploy. The live self-test scored
 24 / 24 (16 Jira, 6 Confluence + Jira, 2 Teamwork Graph) on the same day. The
 newest case, D28, came from a click-test of *Check an answer*: "We roll back
 if the payment error rate stays above 5%…" was worded unlike the rollout plan
@@ -182,19 +183,28 @@ when nothing current addresses the claim, and that case is in the eval.
 
 ## Design
 
-Groundcheck's screens use one dark "data terminal" system
-([`static/app/src/index.css`](static/app/src/index.css)), built for people who
-read it in long sessions:
+Groundcheck's screens use one dark "night console" system
+([`static/app/src/index.css`](static/app/src/index.css)), with its colours
+chosen from the colour wheel rather than by taste:
 
-- **Near-black ground, cards one step darker,** separated by 1px lines, never
-  by glows or gradients.
-- **One accent, amber,** used only for the product mark, the 1px selection
-  line under the active filter, and the screen's main figure (the share of
-  claims that were wrong).
-- **Colour only on verdicts:** green Verified, red Contradicted, blue Sources
-  disagree, grey Not recorded. The three hues passed a colour-blind separation
-  check against the dark surface. Every text colour reaches 4.5:1 contrast and
+- **A deep indigo night as the base** (hue about 230). Cool, dark colours
+  recede, so the frame steps back and the data comes forward. Cards sit one
+  step lighter than the ground, so they float.
+- **Amber as the one accent,** the complement of the indigo base: the strongest
+  contrast on the wheel, kept for what you act on (the primary button), the
+  selection line, the product mark and the headline's key phrase.
+- **Verdict hues away from the accent:** teal Verified, rose Contradicted,
+  violet Sources disagree, slate Not recorded, so a verdict is never mistaken
+  for a button. Every text colour reaches 4.5:1 contrast on every surface and
   every chart mark 3:1, computed rather than eyeballed.
+- **A light behind every box, in the hue of what it holds:** amber behind
+  *Check an answer* (the action), rose behind *Plans vs reality* (what's
+  wrong), cyan behind *Sources*, teal behind your receipts, emerald behind
+  *Accuracy*, blue and violet behind the overviews. In the live river each
+  source glows cyan, Groundcheck itself amber, each verdict in its own colour,
+  and every moving check carries its own light. The hero is lit by the
+  complementary pair, amber from one corner and violet from the other. With
+  reduced motion turned on, the lights hold still.
 - **Every figure in IBM Plex Mono,** so digits stack in columns; text in
   Public Sans. Both fonts are bundled, so the app makes no external requests
   and stays Runs on Atlassian.

@@ -24,7 +24,7 @@ export default function PlansVsReality({ reloadKey }) {
   const pages = data?.pages ?? [];
 
   return (
-    <section className="panel" aria-labelledby="plans-title">
+    <section className="panel glow-rose" aria-labelledby="plans-title">
       <div className="panel__head">
         <h2 className="panel__title" id="plans-title">
           Plans vs reality

@@ -69,8 +69,21 @@ into single claims and checks each one, as you, against your own data:
 
 Each check leaves a private receipt. The Jira issue panel shows the issue's
 live facts, whether Teamwork Graph agrees with them, and your past checks
-about that issue. A Jira page shows site-wide counts of wrong claims caught,
-your receipts, and a built-in accuracy eval.
+about that issue.
+
+The Groundcheck page in Jira opens on a **live view**: every check anyone on
+the site runs flows as a dot from its source (Jira, Confluence, Teamwork
+Graph), through Groundcheck, into its verdict, and the counters tick up as it
+lands. Other people's checks show only the verdict and a page you can read,
+never what they typed. Below it:
+
+- **Check an answer:** paste any text, or a **Confluence page** link to check
+  every claim on that page against the rest of the site.
+- **Plans vs reality:** the Confluence pages that disagreed with live Jira in
+  recent checks, so you know which plans to update before the next AI answer
+  repeats them.
+- Site-wide counts of wrong claims caught, your receipts, and a built-in
+  accuracy eval.
 
 The same three checkers are a **Rovo skill** any agent can use, and an **MCP
 server**, so Claude, IDEs and other AI tools can fact-check against Atlassian
@@ -94,7 +107,9 @@ data as the signed-in user.
   produce a verdict.
 - **Forge SQL** for receipts (private to their author, deleted after 90 days
   by a scheduled trigger), **Forge KVS** for a daily AI-call cap.
-- React Custom UI with Atlassian Design System tokens (light and dark).
+- React Custom UI with its own dark "night console" design: an indigo base,
+  its complement amber as the one accent, and a light behind every box in the
+  hue of what it holds. Fonts are bundled, so the app makes no outside requests.
 
 ## Challenges we ran into
 
@@ -112,9 +127,9 @@ data as the signed-in user.
 
 ## Accomplishments that we're proud of
 
-- **24 / 24** on a live self-test built from the site's own issues, pages
+- **24 / 24** (23 November 2026) on a live self-test built from the site's own issues, pages
   and teams, so the accuracy claim can be checked on any site.
-- **65 / 65** on a known-answer eval of traps (reassigned and reopened
+- **65 / 65** (23 November 2026) on a known-answer eval of traps (reassigned and reopened
   issues, look-alike issues, an archived plan, a plan Jira contradicts, prompt
   injections, invented facts), runnable by anyone from inside the app. Every
   miss we found along the way became a fix and a new eval case.

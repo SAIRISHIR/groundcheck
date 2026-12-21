@@ -24,7 +24,7 @@ class ErrorBoundary extends React.Component {
     if (!this.state.error) return this.props.children;
     return (
       <div className="canvas">
-        <section className="panel panel__body">
+        <section className="panel panel__body glow-rose">
           <div className="error-line">Something went wrong on this screen: {String(this.state.error?.message ?? this.state.error)}</div>
           <button className="text-button" style={{ marginTop: 12 }} onClick={() => location.reload()}>
             Reload

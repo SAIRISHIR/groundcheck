@@ -9,3 +9,4 @@ Codegeist 2026. The app lives in [`groundcheck/`](groundcheck/):
 - [What it does and how it works](groundcheck/README.md)
 - [Privacy policy](groundcheck/PRIVACY.md)
 - [Terms of use](groundcheck/TERMS.md)
+- [License (MIT)](LICENSE)

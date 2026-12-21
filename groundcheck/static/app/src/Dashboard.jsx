@@ -85,7 +85,7 @@ export default function Dashboard() {
         />
 
         {error ? (
-          <section className="panel panel__body">
+          <section className="panel panel__body glow-rose">
             <div className="error-line">
               Couldn’t load the ledger: {error}.{' '}
               <button className="text-button" onClick={() => load()}>
@@ -106,7 +106,7 @@ export default function Dashboard() {
             </Reveal>
             <Reveal>
             <div className="grid">
-              <section className="panel span-8 stretch" aria-labelledby="daily-title">
+              <section className="panel span-8 stretch glow-violet" aria-labelledby="daily-title">
                 <div className="panel__head">
                   <h2 className="panel__title" id="daily-title">
                     Verdicts per day
@@ -221,7 +221,7 @@ function Lead({ data, totals, checked, wrong }) {
     { key: 'not_recorded' },
   ];
   return (
-    <section className="panel lead" aria-label="Last 30 days, whole site">
+    <section className="panel lead glow-blue" aria-label="Last 30 days, whole site">
       <div className="lead__answer">
         <div className="lead__label">Wrong or disputed</div>
         <div className="lead__figure lead__figure--accent">
@@ -274,7 +274,7 @@ function Sources({ data }) {
   );
   const usage = data?.usage;
   return (
-    <section className="panel span-4 stretch" aria-labelledby="sources-title" style={{ display: 'flex', flexDirection: 'column' }}>
+    <section className="panel span-4 stretch glow-cyan" aria-labelledby="sources-title" style={{ display: 'flex', flexDirection: 'column' }}>
       <div className="panel__head">
         <h2 className="panel__title" id="sources-title">
           Sources
@@ -353,7 +353,7 @@ function Receipts({ data }) {
   };
 
   return (
-    <section className="panel" aria-labelledby="receipts-title">
+    <section className="panel glow-teal" aria-labelledby="receipts-title">
       <div className="panel__head">
         <h2 className="panel__title" id="receipts-title">
           Your receipts

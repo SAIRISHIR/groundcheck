@@ -1,17 +1,26 @@
 ﻿/*
- * Groundcheck: terminal design system.
+ * Groundcheck: "night console" design system.
  *
- * Style: "data terminal". A dark screen read in long sessions: near-black
- * ground, cards one step darker, figures in a monospace whose digits stack,
- * and one amber accent used only as a 1px selection line and on the product
- * mark. Colour is reserved for verdicts (data), never for chrome.
+ * Colour, built on the colour wheel:
+ * - Base: a deep indigo night (hue ~230). Cool, dark colours recede, so the
+ *   chrome steps back and the data comes forward. Cards are one step lighter
+ *   than the ground, so they float on their glow.
+ * - Accent: amber (hue ~38), the complement of the indigo base. Complementary
+ *   contrast is the strongest pop on the wheel, so it is kept for the one
+ *   action (the primary button), the selection line and the product mark.
+ * - Verdicts: teal (verified), rose (contradicted) and violet (sources
+ *   disagree), spread around the wheel away from the amber accent so no
+ *   verdict is mistaken for an action.
+ * - Glows: every box carries a soft light behind it, in the hue of what it
+ *   holds: amber for the action, rose for contradictions, cyan for sources,
+ *   teal for records, emerald for accuracy, blue and violet for overviews.
+ *   One rule (.glow-*) sets the hue; the panel draws the light.
  *
  * Forge's content security policy blocks inline <style> tags and external
  * font hosts, so this file is bundled by Vite and the fonts are bundled too.
  *
- * Every text colour below reaches 4.5:1 on the surface it sits on, and every
- * chart mark 3:1 (computed, not eyeballed). The verdict hues passed the
- * colour-blind separation check on the dark surface.
+ * Every text colour below reaches 4.5:1 on every surface it sits on, and every
+ * chart mark 3:1 (computed, not eyeballed).
  */
 @import '@fontsource/public-sans/latin-400.css';
 @import '@fontsource/public-sans/latin-500.css';
@@ -22,36 +31,47 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces: the ground, cards one step darker, raised wells one step lighter. */
-  --ground: #141416;
-  --surface: #0c0c0e;
-  --raised: #1d1d21;
-  --hover: #17171a;
-  --border: #242428;
-  --rule: #1b1b1f;
-  --control: #3a3a3f;
+  /* Surfaces: an indigo night. Ground darkest, cards one step up, wells above. */
+  --ground: #070912;
+  --surface: #0d1020;
+  --raised: #161a2e;
+  --hover: #121628;
+  --border: #232946;
+  --rule: #191d33;
+  --control: #363d61;
 
-  /* Ink: two greys that read apart. */
-  --text: #f2f2f3;
-  --muted: #a1a3aa;
-  --faint: #8b8d94;
+  /* Ink: cool greys tinted toward the base hue. */
+  --text: #eef0fa;
+  --muted: #a6acc6;
+  --faint: #8c92b0;
 
-  /* The one accent: selection lines and the mark. */
-  --accent: #f0a530;
+  /* The accent: amber, the complement of the indigo base. */
+  --accent: #f5a524;
+  --accent-hover: #ffbb4d;
+  --on-accent: #1a1204;
 
   /* Verdicts. Marks (bars, dots) and the paler inks used for text on tints. */
-  --verified: #36a986;
-  --contradicted: #c9384f;
-  --conflict: #5a96e8;
-  --unrecorded: #5f6168;
-  --verified-ink: #5fc39c;  --verified-bg: #11211b;
-  --contradicted-ink: #f07188; --contradicted-bg: #2a161c;
-  --conflict-ink: #86b4f0;  --conflict-bg: #131d2b;
-  --neutral-ink: #bdbdc0;   --neutral-bg: #1d1d21;
-  --warning-ink: #e3b45a;   --warning-bg: #262014;
+  --verified: #2bbf8e;
+  --contradicted: #ef4f6c;
+  --conflict: #8f7cf8;
+  --unrecorded: #5c6383;
+  --verified-ink: #5fd9ad;     --verified-bg: #0e2222;
+  --contradicted-ink: #ff8095; --contradicted-bg: #2a1322;
+  --conflict-ink: #b3a6ff;     --conflict-bg: #1b1838;
+  --neutral-ink: #c0c4d6;      --neutral-bg: #181c30;
+  --warning-ink: #f2bd5c;      --warning-bg: #261f15;
 
-  --grid: #232327;
-  --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  /* Glow hues as bare RGB channels, so each can be used at any opacity. */
+  --g-amber: 245 165 36;
+  --g-rose: 239 79 108;
+  --g-violet: 143 124 248;
+  --g-blue: 91 140 255;
+  --g-cyan: 34 211 238;
+  --g-teal: 45 212 191;
+  --g-emerald: 52 211 153;
+
+  --grid: #1d2238;
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 
   --radius-card: 6px;
   --radius-chip: 3px;
@@ -83,7 +103,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-::selection { background: #f0a53040; color: var(--text); }
+::selection { background: rgb(var(--g-amber) / 0.28); color: var(--text); }
 
 h1, h2, h3, p { margin: 0; }
 a { color: var(--text); text-decoration: none; }
@@ -103,10 +123,17 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
  * ---------------------------------------------------------------------- */
 .term { min-height: 100vh; }
 .term-bar {
+  position: relative;
   display: flex; align-items: center; gap: 20px;
   height: 44px; padding: 0 var(--pad);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+}
+/* A thin lit edge under the bar, amber into violet: the hero's two lights. */
+.term-bar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--g-amber) / 0.7) 25%, rgb(var(--g-violet) / 0.7) 75%, transparent);
+  box-shadow: 0 0 12px rgb(var(--g-violet) / 0.5);
 }
 .brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .brand__name { font-weight: 600; font-size: 14px; }
@@ -120,8 +147,8 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .status-summary { display: none; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
 .status-item .num { color: var(--faint); }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--unrecorded); }
-.dot--ok { background: var(--verified); }
-.dot--down { background: var(--contradicted); }
+.dot--ok { background: var(--verified); box-shadow: 0 0 6px var(--verified); }
+.dot--down { background: var(--contradicted); box-shadow: 0 0 6px var(--contradicted); }
 
 .icon-button {
   display: inline-grid; place-items: center; flex: none;
@@ -153,12 +180,43 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .span-4 { grid-column: span 4; }
 .stretch { align-self: stretch; }
 
+/*
+ * Glow: a soft light behind every box, in the box's own hue (--glow, bare RGB).
+ * Three layers: a tinted edge, a close halo and a wide falloff, plus a faint
+ * wash of the same hue across the top of the card, as if lit from above.
+ * The hue is set per box with a .glow-* class; the default is violet.
+ */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  --glow: var(--g-violet);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgb(var(--glow) / 0.10), transparent 60%),
+    var(--surface);
+  border: 1px solid rgb(var(--glow) / 0.28);
   border-radius: var(--radius-card);
   min-width: 0;
+  box-shadow:
+    0 0 0 1px rgb(var(--glow) / 0.05),
+    0 0 26px -6px rgb(var(--glow) / 0.38),
+    0 18px 64px -22px rgb(var(--glow) / 0.5);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
 }
+.panel:hover {
+  border-color: rgb(var(--glow) / 0.42);
+  box-shadow:
+    0 0 0 1px rgb(var(--glow) / 0.08),
+    0 0 34px -6px rgb(var(--glow) / 0.5),
+    0 22px 74px -20px rgb(var(--glow) / 0.62);
+}
+/* Per-box hues. Declared after .panel so they override its violet default. */
+.glow-amber { --glow: var(--g-amber); }
+.glow-rose { --glow: var(--g-rose); }
+.glow-violet { --glow: var(--g-violet); }
+.glow-blue { --glow: var(--g-blue); }
+.glow-cyan { --glow: var(--g-cyan); }
+.glow-teal { --glow: var(--g-teal); }
+.glow-emerald { --glow: var(--g-emerald); }
+/* The table header sits on the card's own colour, so the top wash shows through it. */
+.panel .table th { background: var(--surface); }
 .panel__head {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 14px var(--card-pad) 0;
@@ -208,7 +266,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .chart .gridline { stroke: var(--grid); stroke-width: 1; }
 .chart .baseline { stroke: var(--control); stroke-width: 1; }
 .chart .hit { fill: transparent; cursor: crosshair; }
-.chart .hit:hover, .chart .hit.is-active { fill: #ffffff08; }
+.chart .hit:hover, .chart .hit.is-active { fill: rgb(var(--g-violet) / 0.07); }
 .readout { display: flex; gap: 14px; flex-wrap: wrap; min-height: 20px; color: var(--muted); font-size: var(--fs-small); }
 .readout .num { color: var(--text); }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: var(--fs-small); }
@@ -290,14 +348,16 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .button {
   display: inline-flex; align-items: center; gap: 8px; flex: none;
   height: var(--control-height); padding: 0 12px;
-  font: inherit; font-weight: 500; color: #0c0c0e; background: var(--text);
+  font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent);
   border: 0; border-radius: var(--radius-chip); cursor: pointer;
+  box-shadow: 0 0 18px -4px rgb(var(--g-amber) / 0.55);
+  transition: background 0.15s ease, box-shadow 0.2s ease;
 }
-.button:hover { background: #ffffff; }
+.button:hover { background: var(--accent-hover); box-shadow: 0 0 24px -2px rgb(var(--g-amber) / 0.7); }
 .button:active { transform: translateY(1px); }
-.button:disabled { cursor: default; background: var(--raised); color: var(--faint); }
-.button--secondary { background: transparent; color: var(--text); border: 1px solid var(--control); }
-.button--secondary:hover { background: var(--hover); border-color: var(--faint); }
+.button:disabled { cursor: default; background: var(--raised); color: var(--faint); box-shadow: none; }
+.button--secondary { background: transparent; color: var(--text); border: 1px solid var(--control); box-shadow: none; }
+.button--secondary:hover { background: var(--hover); border-color: var(--faint); box-shadow: 0 0 16px -6px rgb(var(--g-violet) / 0.5); }
 .text-button { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
 .text-button:disabled { cursor: default; opacity: 0.6; }
 
@@ -309,7 +369,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
   background: var(--ground); border: 1px solid var(--control); border-radius: var(--radius-card);
 }
 .textarea:hover { border-color: var(--faint); }
-.textarea:focus { outline: none; border-color: var(--accent); }
+.textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--g-amber) / 0.12), 0 0 22px -6px rgb(var(--g-amber) / 0.45); }
 .composer-bar { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
 .checks--panel { padding: 0 var(--card-pad) 12px; }
 .text-button:hover { color: var(--text); }
@@ -327,7 +387,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 /* Usage bar: the true ratio, both ends labelled. */
 .meter { display: grid; gap: 6px; }
 .meter__track { height: 4px; background: var(--raised); border-radius: 2px; overflow: hidden; }
-.meter__fill { height: 100%; background: var(--text); }
+.meter__fill { height: 100%; background: linear-gradient(90deg, rgb(var(--g-violet)), rgb(var(--g-cyan))); box-shadow: 0 0 10px rgb(var(--g-cyan) / 0.5); }
 .meter__ends { display: flex; justify-content: space-between; color: var(--faint); font-size: var(--fs-small); }
 
 /* Accuracy rows: a bar per checker at its true pass ratio. */
@@ -379,30 +439,55 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
  * beside the running list of checks. Motion only shows real activity, except
  * the slow current on the lanes and the scanning ring, which say "listening".
  * ---------------------------------------------------------------------- */
+/* The hero is lit by the complementary pair: amber from the top left (the
+ * headline's accent) and violet from the bottom right (the verdicts). The
+ * lights breathe slowly; reduced motion holds them still. */
 .hero {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; isolation: isolate;
   padding: 26px var(--card-pad) 22px;
-  background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius-card);
+  background:
+    radial-gradient(60% 55% at 0% 0%, rgb(var(--g-amber) / 0.13), transparent 70%),
+    radial-gradient(55% 60% at 100% 100%, rgb(var(--g-violet) / 0.16), transparent 70%),
+    var(--surface);
+  border: 1px solid rgb(var(--g-violet) / 0.26); border-radius: var(--radius-card);
+  box-shadow:
+    -18px -14px 60px -30px rgb(var(--g-amber) / 0.55),
+    18px 22px 70px -26px rgb(var(--g-violet) / 0.6),
+    0 0 26px -8px rgb(var(--g-violet) / 0.35);
+  animation: breathe 7s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from { box-shadow: -18px -14px 60px -30px rgb(var(--g-amber) / 0.45), 18px 22px 70px -26px rgb(var(--g-violet) / 0.5), 0 0 26px -8px rgb(var(--g-violet) / 0.3); }
+  to { box-shadow: -18px -14px 70px -26px rgb(var(--g-amber) / 0.65), 18px 22px 80px -22px rgb(var(--g-violet) / 0.7), 0 0 32px -8px rgb(var(--g-violet) / 0.45); }
 }
 .hero__top { display: flex; align-items: center; gap: 12px; }
 .hero__title {
   margin-top: 14px; max-width: 30ch;
   font-size: 34px; line-height: 42px; font-weight: 600; letter-spacing: -0.025em;
 }
-.hero__title em { font-style: normal; color: var(--accent); }
+.hero__title em { font-style: normal; color: var(--accent); text-shadow: 0 0 28px rgb(var(--g-amber) / 0.45); }
 .hero__sub { margin-top: 10px; color: var(--muted); max-width: 90ch; }
 .hero__stage { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: var(--gap); margin-top: 24px; align-items: stretch; }
 
 .live-badge { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--muted); }
-.live-badge__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--verified); flex: none; }
+.live-badge__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--verified); flex: none; box-shadow: 0 0 8px var(--verified); }
 .live-badge__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
 .live-badge--connecting .live-badge__dot, .live-badge--paused .live-badge__dot { background: var(--unrecorded); }
 .live-badge--error .live-badge__dot { background: var(--contradicted); }
 .live-badge--paused .live-badge__dot::after { animation: none; }
 @keyframes ping { 75%, 100% { transform: scale(2.8); opacity: 0; } }
 
-.river-wrap { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--ground); padding: 8px 8px 6px; }
+.river-wrap {
+  min-width: 0; padding: 8px 8px 6px;
+  border: 1px solid rgb(var(--g-cyan) / 0.16); border-radius: var(--radius-card);
+  background: radial-gradient(50% 60% at 50% 50%, rgb(var(--g-amber) / 0.06), transparent 70%), var(--ground);
+  box-shadow: 0 0 24px -8px rgb(var(--g-cyan) / 0.28), inset 0 0 40px -20px rgb(var(--g-cyan) / 0.25);
+}
+/* Light behind each node in the river: blurred copies drawn under the boxes
+ * (the #river-glow filter in LiveHero.jsx). */
+.river .node__halo { opacity: 0.38; }
+.river .node__halo--source { fill: rgb(var(--g-cyan)); }
+.river .core__halo { fill: rgb(var(--g-amber)); opacity: 0.28; }
 .river { display: block; width: 100%; height: auto; }
 .river__grid { fill: var(--grid); }
 .river__caption { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 2px 10px 0; color: var(--faint); font-size: 11px; }
@@ -411,21 +496,28 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .river .lane { fill: none; stroke: var(--border); stroke-width: 1.5; }
 .river .lane-flow { fill: none; stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 2 12; opacity: 0.55; animation: flow 1.8s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -14; } }
-.river .node > rect:first-child { fill: var(--raised); stroke: var(--border); }
+.river .node > rect.node__box { fill: var(--raised); stroke: var(--border); }
+.river .node--source > rect.node__box { stroke: rgb(var(--g-cyan) / 0.35); }
 .river .node__label { fill: var(--text); font: 500 13px var(--font); }
 .river .node__sub { fill: var(--faint); font: 11px var(--font); }
 .river .bin__count { fill: var(--text); font: 500 16px var(--mono); }
 .river .flash { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; animation: flash 0.9s ease-out 1; }
 @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-.river .core__disc { fill: var(--surface); stroke: var(--control); }
+.river .core__disc { fill: var(--surface); stroke: rgb(var(--g-amber) / 0.45); }
 .river .core__ring { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 9; opacity: 0.7; transform-origin: 380px 160px; animation: spin 16s linear infinite; }
 .river .core__label { fill: var(--muted); font: 500 11px var(--font); letter-spacing: 0.02em; }
 .river .core__pulse { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; transform-origin: 380px 160px; animation: corepulse 1s ease-out 1; }
 @keyframes corepulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
 .particle circle { fill: var(--text); }
+.particle { filter: url(#dot-glow); }
 .particle[data-phase='out'] circle { fill: var(--p-color); }
 
-.feed { display: flex; flex-direction: column; min-width: 0; background: var(--ground); border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.feed {
+  display: flex; flex-direction: column; min-width: 0;
+  background: radial-gradient(120% 50% at 50% 0%, rgb(var(--g-violet) / 0.08), transparent 70%), var(--ground);
+  border: 1px solid rgb(var(--g-violet) / 0.2); border-radius: var(--radius-card);
+  box-shadow: 0 0 24px -8px rgb(var(--g-violet) / 0.32);
+}
 .feed__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 10px 14px; border-bottom: 1px solid var(--rule); color: var(--text); font-weight: 500; }
 .feed__head .faint { font-weight: 400; font-size: var(--fs-small); }
 .feed__list { list-style: none; margin: 0; padding: 0; flex: 1; overflow: hidden; }
@@ -433,7 +525,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .feed__row:last-child { border-bottom: 0; }
 .feed__row.is-new { animation: slidein 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1; }
 @keyframes slidein { from { opacity: 0; transform: translateY(-12px); background: var(--raised); } to { opacity: 1; transform: none; } }
-.feed__dot { width: 8px; height: 8px; border-radius: 2px; margin-top: 6px; }
+.feed__dot { width: 8px; height: 8px; border-radius: 2px; margin-top: 6px; box-shadow: 0 0 8px -1px currentColor; }
 .feed__main { min-width: 0; }
 .feed__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .feed__verdict { font-weight: 500; }
