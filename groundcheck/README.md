@@ -15,10 +15,10 @@ person asking. Every claim gets a verdict and a receipt:
 | **Sources disagree** | One record supports the claim and another contradicts it, for example a plan in Confluence that live Jira no longer matches. Groundcheck shows both. |
 | **Not recorded** | Nothing the person can see addresses the claim. |
 
-**Accuracy: 65 / 65** on the [eval set](src/evalSet.js) of known-answer
-claims about the demo data (34 Jira, 28 Confluence + Jira, 3 Teamwork Graph),
-and **24 / 24** on a live self-test that builds its claims from the site's own
-data. Both run inside the app; see [Accuracy eval](#accuracy-eval).
+**Accuracy, 22 December 2026:** **32 / 35** on held-out claims never used for
+tuning, **65 / 65** on the [development set](src/evalSet.js), and **24 / 24**
+on a live self-test built from the site's own data. No untrue claim came back
+Verified. All of it runs inside the app; see [Accuracy eval](#accuracy-eval).
 
 Example, from the Groundcheck agent in Rovo:
 
@@ -157,19 +157,30 @@ page shows both side by side, with a confusion matrix, precision and recall
 per verdict, and the **false-Verified rate** (untrue claims that came back
 Verified, the mistake that makes people stop checking).
 
-Held-out and baseline results: *not run yet; to be filled in after the next
-production deploy.*
+**Results from 22 December 2026** (app version 5.19.0 in development, the same
+code as production 2.3.0):
 
-| Checker | Cases | Correct |
+| Checker | Development | Held-out |
 |---|---|---|
-| Jira (exact) | 34 | 34 |
-| Confluence + Jira (AI judge) | 28 | 28 |
-| Teamwork Graph | 3 | 3 |
-| **Total** | **65** | **65** |
+| Jira (exact) | 34 / 34 | 8 / 8 |
+| Confluence + Jira (AI judge) | 28 / 28 | 22 / 25 |
+| Teamwork Graph | 3 / 3 | 2 / 2 |
+| **Total** | **65 / 65** | **32 / 35** |
 
-Results from 23 November 2026 (app version 5.16.0), before the page check and
-the live screen were added; re-run after each production deploy. The live self-test scored
-24 / 24 (16 Jira, 6 Confluence + Jira, 2 Teamwork Graph) on the same day. The
+| Document claims | Groundcheck | False Verified | AI alone | False Verified |
+|---|---|---|---|---|
+| Development (28) | 28 | 0 / 15 | 26 | 1 / 15 |
+| Held-out (25) | 22 | 0 / 17 | 22 | 1 / 17 |
+
+On held-out claims the two tie on accuracy; the difference is the kind of
+mistake. Groundcheck's three misses: H10 (an ISO date) and H29 came back Not
+recorded, and H32 came back Contradicted instead of Sources disagree. The AI
+alone marked D26 ("Ryan Lee owns rollback", true only on the archived page)
+and H17 ("no more than 30 minutes", where the plan says 15; arguably true) as
+Verified. These are small sets that we wrote ourselves, scored from one run each.
+
+The live self-test scored 24 / 24 (16 Jira, 6 Confluence + Jira, 2 Teamwork
+Graph) on the same day. The
 newest case, D28, came from a click-test of *Check an answer*: "We roll back
 if the payment error rate stays above 5%…" was worded unlike the rollout plan
 and came back Not recorded, until search gained a ranked step (CQL

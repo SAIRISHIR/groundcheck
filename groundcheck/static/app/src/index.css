@@ -371,7 +371,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .textarea:hover { border-color: var(--faint); }
 .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--g-amber) / 0.12), 0 0 22px -6px rgb(var(--g-amber) / 0.45); }
 .composer-bar { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
-.checks--panel { padding: 0 var(--card-pad) 12px; }
+.checks.checks--panel { padding: 0 var(--card-pad) 12px; } /* both classes, to beat .checks further down */
 .text-button:hover { color: var(--text); }
 
 /* Segmented filter: the selection is a 1px accent line exactly as wide as its label. */

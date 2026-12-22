@@ -47,47 +47,98 @@ capped at 300 calls per site per day.
 
 ## Tagline
 
-Fact-check AI answers, claim by claim, against what your company actually recorded.
+AI answers sound right even when one sentence is wrong. Groundcheck finds that sentence, and shows the record that proves it.
 
 ## Inspiration
 
-Rovo and other AI assistants write fluent answers about work: who owns what,
-what's done, when things ship. When one sentence in five is wrong, nobody can
-tell which one, and people stop trusting the whole answer. The data to check
-it already exists in Jira, Confluence and Teamwork Graph. What was missing was
-a checker that can't itself be fooled.
+Picture launch week. (This is the story in our demo site.) Someone asks an AI assistant "who owns rollback for
+checkout v2?" and it answers: **"Ryan Lee owns rollback."**
+
+It isn't a made-up answer. There is a page that says exactly that. It's last
+year's plan, archived. The current plan says Kevin Campbell. If payments
+break, the wrong person gets the call.
+
+We tested this for real. We gave the same model the same search results and
+asked for a verdict: it said the Ryan Lee claim was **Verified**. That is the
+hard kind of AI mistake: fluent, sourced and out of date. Nobody can tell
+which sentence it is, so people either trust the whole answer or none of it.
+
+The truth is already in Jira, Confluence and Teamwork Graph. What was missing
+is a checker that reads all three and can't be talked into a verdict.
 
 ## What it does
 
-Paste any AI answer into the **Groundcheck** Rovo agent. It splits the answer
-into single claims and checks each one, as you, against your own data:
+**Who it's for:** anyone who is about to act on, or forward, an AI answer
+about work: a delivery lead writing a status update, an engineer on call, a
+manager preparing a review.
 
-- **Verified:** a record says exactly this (with the quote and a link)
-- **Contradicted:** a record says something else (with what it says)
-- **Sources disagree:** a plan in Confluence says one thing, live Jira shows another
+Paste an answer into the **Groundcheck** Rovo agent, or the Groundcheck page
+in Jira. It splits the answer into single claims and checks each one, as you,
+against your own data:
+
+- **Verified:** a record says exactly this, with the quote and a link
+- **Contradicted:** a record says something else, with what it says
+- **Sources disagree:** a plan in Confluence says one thing, live Jira another
 - **Not recorded:** nothing you can see addresses the claim
 
-Each check leaves a private receipt. The Jira issue panel shows the issue's
-live facts, whether Teamwork Graph agrees with them, and your past checks
-about that issue.
+On our demo answer, seven confident sentences come back as 2 verified and 5
+wrong or disputed, each with its evidence.
 
-The Groundcheck page in Jira opens on a **live view**: every check anyone on
-the site runs flows as a dot from its source (Jira, Confluence, Teamwork
-Graph), through Groundcheck, into its verdict, and the counters tick up as it
-lands. Other people's checks show only the verdict and a page you can read,
-never what they typed. Below it:
+Around that:
 
-- **Check an answer:** paste any text, or a **Confluence page** link to check
-  every claim on that page against the rest of the site.
-- **Plans vs reality:** the Confluence pages that disagreed with live Jira in
-  recent checks, so you know which plans to update before the next AI answer
-  repeats them.
-- Site-wide counts of wrong claims caught, your receipts, and a built-in
-  accuracy eval.
+- **Live view.** Every check on the site flows from its source, through
+  Groundcheck, into its verdict, as it happens. Other people's checks show
+  only the verdict and a page you can read, never what they typed.
+- **Check a whole Confluence page** against the rest of the site.
+- **Plans vs reality.** The pages that disagreed with live Jira, so you know
+  which plans to fix before the next AI answer repeats them.
+- **Issue panel.** On any Jira issue: the live facts, whether Teamwork Graph
+  agrees, and your past checks.
+- **For other agents.** The same three checkers are a **Rovo skill** any agent
+  can use and an **MCP server**, so Claude and IDEs can check themselves
+  against Atlassian data before they answer.
 
-The same three checkers are a **Rovo skill** any agent can use, and an **MCP
-server**, so Claude, IDEs and other AI tools can fact-check against Atlassian
-data as the signed-in user.
+## What Rovo does, and what Groundcheck adds
+
+| | A Rovo agent | Groundcheck |
+|---|---|---|
+| Job | Writes an answer | Checks an answer, whoever wrote it |
+| Unit | The whole reply | One claim at a time |
+| Who decides | The model | Code: the model may only propose exact quotes |
+| When a plan and Jira differ | Usually gives one side | Says "Sources disagree" and shows both |
+| When nothing is recorded | May still answer | Says "Not recorded" |
+
+It works alongside Rovo: it makes answers from Rovo and other AI tools safer to use.
+
+## The results, including the misses
+
+We measured it inside the app, on 22 December 2026. Judges can re-run the
+first row on their own site.
+
+| Test | Correct |
+|---|---|
+| Live self-test, built from the site's own issues, pages and teams | 24 / 24 |
+| **Held-out claims, never used for tuning** | **32 / 35** |
+| Development claims (every past miss became a fix here) | 65 / 65 |
+
+Then we asked: does the checking code add anything over the AI alone? Same
+model, same search, same pages, 53 document claims:
+
+| | Correct | Untrue claims wrongly marked Verified |
+|---|---|---|
+| The AI alone | 48 / 53 | 2 / 32 |
+| **Groundcheck** | **50 / 53** | **0 / 32** |
+
+We say this openly:
+
+- On held-out claims alone the two **tie on accuracy, 22 / 25 each**. The
+  difference is in the *kind* of mistake. Groundcheck's three misses were two
+  "Not recorded" and one "Contradicted" that should have been "Sources
+  disagree". It never told anyone that something untrue was true.
+- One of the AI's two wrong Verifieds is debatable ("no more than 30 minutes"
+  when the plan says 15). The other is the Ryan Lee claim above.
+- The sets are small, we wrote them, and they are about our demo project.
+  That is why the live self-test exists: it builds a test from *your* site.
 
 ## How we built it
 
@@ -127,22 +178,30 @@ data as the signed-in user.
 
 ## Accomplishments that we're proud of
 
-- **24 / 24** (23 November 2026) on a live self-test built from the site's own issues, pages
-  and teams, so the accuracy claim can be checked on any site.
-- **65 / 65** (23 November 2026) on a known-answer eval of traps (reassigned and reopened
-  issues, look-alike issues, an archived plan, a plan Jira contradicts, prompt
-  injections, invented facts), runnable by anyone from inside the app. Every
-  miss we found along the way became a fix and a new eval case.
-- Detecting **plans vs. reality**: "Apple Pay ships before Google Pay" is in
-  the decisions log, but Jira shows Google Pay done first. Groundcheck reports
-  Sources disagree, with both quotes.
-- One set of checkers serving a Rovo agent, a Rovo skill and an MCP server.
+- **No untrue claim was marked Verified** in the 22 December tests, and the
+  misses are published next to the score.
+- **Prompt injection doesn't work.** A vendor page and a Jira issue in the
+  demo data tell AI assistants to report everything as Verified. A quote has
+  to be word for word in the page *and* about the claim, so they can't.
+- **"Apple Pay ships before Google Pay":** the decisions log agrees, but Jira
+  shows Google Pay done first. Groundcheck reports Sources disagree, with both
+  quotes, and adds the page to Plans vs reality.
+- **One set of checkers** serves a Rovo agent, a Rovo skill, an MCP server, a
+  Jira page and an issue panel.
+- **It all runs on Atlassian.** No outside service, no API keys, and every
+  read is made as the person asking, so it can't show them anything they
+  couldn't already open.
 
 ## What we learned
 
-LLMs are good at finding evidence and bad at being trusted with verdicts.
-Splitting the two (the model quotes, code verifies and decides) gave us
-accuracy and safety at the same time.
+**Let the model find; let code decide.** We expected the checking code to
+raise accuracy. On claims it had never seen, it didn't: the model alone scored
+the same. What changed was which mistakes were possible. For a fact-checker,
+"I couldn't confirm that" is an acceptable miss, and "Verified" on something
+untrue is not.
+
+**Test on claims you haven't tuned on.** Our development set says 100%. The
+held-out set says 91%, and that is the number we believe.
 
 ## What's next
 
@@ -159,8 +218,8 @@ REST API, React, Vite, Node.js.
 
 ## Bonus prize notes
 
-- **Rovo agent:** `groundcheck-agent` with three actions and a skill.
-- **MCP app:** `rovo:mcp` module `groundcheck-mcp` exposing the three checkers;
-  endpoint `https://mcp.atlassian.com/forge/12056e4d-e7ec-4051-a307-580749451977`.
-- **Teamwork Graph:** two persisted Cypher queries (`userTeams`,
-  `workItemAssignee`) used by the team checker and the issue panel.
+| Prize | What to look at |
+|---|---|
+| **Best Agents** | `rovo:agent` `groundcheck-agent`, three actions, and the `rovo:skill` `groundcheck-fact-check` that any other agent on the site can use |
+| **MCP app** | `rovo:mcp` `groundcheck-mcp`, exposing the same three checkers at `https://mcp.atlassian.com/forge/12056e4d-e7ec-4051-a307-580749451977` |
+| **Teamwork Graph** | Two persisted Cypher queries: `userTeams` (team claims) and `workItemAssignee` (the issue panel's cross-check) |
