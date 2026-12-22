@@ -41,18 +41,21 @@ Example, from the Groundcheck agent in Rovo:
   over MCP, as the signed-in user.
 - **Jira issue panel:** the issue's live status and assignee, whether Teamwork
   Graph agrees, and your past checks about that issue.
-- **Live home screen:** the Groundcheck page in Jira opens on Groundcheck
-  working live. Every check anyone runs on the site flows as a dot from its
+- **The answer, marked up:** the Groundcheck page in Jira underlines each
+  sentence by its verdict, with the evidence beside it. Ready-made answers
+  start a check in one tap; "Your own site" writes one from your real issues
+  and changes some facts on purpose, to show whether they get caught.
+- **Live view:** below it, every check anyone runs on the site flows as a dot from its
   source (Jira, Confluence, Teamwork Graph), through Groundcheck, into its
   verdict, whose 30-day count ticks up as the dot lands, beside a running
   list of the latest checks. The page asks for new checks every 10 seconds
   (one small database read, no AI call) and pauses while the tab is hidden.
   Other people's checks show only the verdict and a page you can read, never
   what they typed. Motion follows the system's "reduce motion" setting.
-- **Jira dashboard page:** paste any text into **Check an answer** and get a
+- **Jira dashboard page:** paste any text under **Check** and get a
   verdict per claim without opening Rovo; site-wide counts of verified and
   contradicted claims (counts only); your own receipts; and the accuracy tests.
-- **Check a Confluence page:** in **Check an answer**, switch to *Confluence
+- **Check a Confluence page:** under **Check**, switch to *Confluence
   page* and paste a page link or title. Every claim on the page is checked
   against every *other* page and Jira, so an AI-written page can be checked
   before it is shared, and an old plan before anyone relies on it.
@@ -209,19 +212,28 @@ chosen from the colour wheel rather than by taste:
   for a button. Every text colour reaches 4.5:1 contrast on every surface and
   every chart mark 3:1, computed rather than eyeballed.
 - **A light behind every box, in the hue of what it holds:** amber behind
-  *Check an answer* (the action), rose behind *Plans vs reality* (what's
+  the checker (the action), rose behind *Plans vs reality* (what's
   wrong), cyan behind *Sources*, teal behind your receipts, emerald behind
   *Accuracy*, blue and violet behind the overviews. In the live river each
   source glows cyan, Groundcheck itself amber, each verdict in its own colour,
-  and every moving check carries its own light. The hero is lit by the
-  complementary pair, amber from one corner and violet from the other. With
+  and every moving check carries its own light. The hero is lit
+  amber behind the words and rose behind the wrong claim. With
   reduced motion turned on, the lights hold still.
-- **Every figure in IBM Plex Mono,** so digits stack in columns; text in
-  Public Sans. Both fonts are bundled, so the app makes no external requests
+- **Headlines in Schibsted Grotesk,** drawn for a news publisher, because
+  fact-checking is a newsroom's job. Text in Public Sans, figures in IBM Plex
+  Mono so digits stack in columns. All three are bundled, so the app makes no external requests
   and stays Runs on Atlassian.
 - **The verdict tape:** each of your checks is one mark, oldest to newest, like
   a market tape. Click a mark to open its receipt.
-- **A live status line** probes Jira, Confluence, Teamwork Graph and the AI
+- **The marked-up answer:** checked sentences are underlined in their verdict's
+  colour, with a different line for each verdict (wavy, double, solid, dotted)
+  so colour is never the only signal. A claim is matched to its sentence by
+  shared words ([`annotate.js`](static/app/src/annotate.js)); this is display
+  only and never affects a verdict.
+- **Four tabs, one job each:** Check, Your site, Receipts, Accuracy. The
+  recorded scores shown there live in [`results.js`](static/app/src/results.js);
+  update it with this README whenever the evals are run again.
+- **A source status menu** probes Jira, Confluence, Teamwork Graph and the AI
   model as you on every load, with response times.
 - **Honest states:** loading shows flat bars at each value's real size, a real
   zero prints as 0, a missing value is a dash, and errors appear inside the
@@ -286,7 +298,7 @@ See [PRIVACY.md](PRIVACY.md).
 | `src/jira.js` | Related Jira issues for a document claim |
 | `src/evalSet.js` | The 65-claim demo-data eval |
 | `src/selftest.js` | The live self-test built from the site's own data |
-| `src/extract.js` | Splits pasted text into claims for "Check an answer" |
+| `src/extract.js` | Splits pasted text into claims for the Check tab |
 | `src/graph.js` | Teamwork Graph persisted-query client |
 | `src/llm.js` | Forge LLM access with the daily cap |
 | `src/receipts.js` | Forge SQL schema, receipts, retention |

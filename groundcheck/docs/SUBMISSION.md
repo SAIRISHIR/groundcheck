@@ -16,20 +16,18 @@ Groundcheck works on any Jira site with Rovo; no demo data is needed.
    **Jira** on your test site. When asked, also connect **Confluence** (the
    app is one installation: Jira is required, Confluence is optional and lets
    Groundcheck check claims against pages).
-2. **Accuracy on your own data (2 minutes).** In Jira, open *Apps →
-   Groundcheck*. Under **Accuracy → Your site (live)**, select *Build test
-   from this site*, then *Run test*. Groundcheck builds true claims from your
-   recent issues, pages and teams, plus copies with one value changed, and
-   shows how many it judged correctly.
-   The page opens on the **live view**: each check you run in the next steps
-   flows from its source, through Groundcheck, into its verdict.
-3. **Check any text.** On the same page, paste any AI answer or status update
-   into **Check an answer** and select *Check*. Each claim gets a verdict,
-   evidence and a receipt.
-   Switch to **Confluence page** and paste a link to any page (or its title)
-   to check every claim on it against the rest of your site.
-   **Plans vs reality**, below it, lists pages that disagreed with live Jira
-   in those checks.
+2. **Try it in one minute.** In Jira, open *Apps → Groundcheck* and press
+   **Check a sample answer**. On your site, Groundcheck writes a short answer
+   from your real issues, pages and teams, changes some of the facts on
+   purpose, then checks it. The sentences are marked up as results arrive, and
+   the result says how many of the changed facts it caught. (It needs a few
+   issues you can see; pages with numbers in them make it more interesting.)
+3. **Check your own text.** Choose **Paste your own**, paste any AI answer or
+   status update and select *Check answer*. Choose an underlined sentence to
+   see its evidence. Switch to **Confluence page** to check a whole page
+   against the rest of your site; pages that disagree with Jira then appear
+   under **Your site → Plans vs reality**. The **Accuracy** tab holds our
+   recorded results and a test you can run on your own site.
 4. **Rovo agent.** Open Rovo, choose the **Groundcheck** agent and paste an AI
    answer about your work. Any other Rovo agent can also use the
    `groundcheck-fact-check` skill.
@@ -86,6 +84,9 @@ wrong or disputed, each with its evidence.
 
 Around that:
 
+- **The answer, marked up.** Each sentence is underlined by its verdict, with
+  the record that proves it beside it, and one line on top: is this safe to
+  send?
 - **Live view.** Every check on the site flows from its source, through
   Groundcheck, into its verdict, as it happens. Other people's checks show
   only the verdict and a page you can read, never what they typed.
@@ -158,7 +159,7 @@ We say this openly:
   produce a verdict.
 - **Forge SQL** for receipts (private to their author, deleted after 90 days
   by a scheduled trigger), **Forge KVS** for a daily AI-call cap.
-- React Custom UI with its own dark "night console" design: an indigo base,
+- React Custom UI, dark on purpose: an indigo base,
   its complement amber as the one accent, and a light behind every box in the
   hue of what it holds. Fonts are bundled, so the app makes no outside requests.
 

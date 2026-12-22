@@ -4,7 +4,7 @@ import { CHECKERS, Mark, VERDICTS, timeAgo } from './ui.jsx';
 import { CountUp, useNow, useReducedMotion } from './motion.jsx';
 
 /**
- * The home screen's opening: Groundcheck working, live.
+ * The live view on the front page: Groundcheck working on this site.
  *
  * Every check anyone runs on the site appears as a dot that flows from the
  * source it was checked against (Jira, Confluence, Teamwork Graph), through
@@ -110,12 +110,12 @@ function useLiveFeed(onNew) {
 }
 
 // ---------------------------------------------------------------------------
-// The hero.
+// The live view.
 // ---------------------------------------------------------------------------
 
 /**
  * @param {object} props
- * @param {React.ReactNode} props.finding one-sentence summary under the title
+ * @param {React.ReactNode} props.finding one-sentence summary under the heading
  * @param {() => void} props.onActivity new checks arrived (reload the rest)
  * @param {React.MutableRefObject} props.refreshRef set to a function that polls now
  */
@@ -144,14 +144,14 @@ export default function LiveHero({ finding, onActivity, refreshRef }) {
   }, [live.counts]);
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero__top">
+    <section className="panel live glow-cyan" aria-labelledby="live-title">
+      <div className="live__head">
+        <h2 className="display" id="live-title">
+          Your site, being checked
+        </h2>
         <LiveBadge status={live.status} at={live.at} />
       </div>
-      <h1 className="hero__title" id="hero-title">
-        Every AI answer, checked against <em>what’s really happening</em>.
-      </h1>
-      <p className="hero__sub">{finding}</p>
+      <p className="muted">{finding}</p>
       <div className="hero__stage">
         <River incoming={incoming} totals={live.counts ? totals : null} reduced={reduced} />
         <Feed events={live.events} replayed={replayed} loading={live.counts === null && live.status !== 'error'} />
@@ -422,7 +422,7 @@ function Particle({ from, to, color, onLand }) {
 // The running list.
 // ---------------------------------------------------------------------------
 
-const FEED_ROWS = 7;
+const FEED_ROWS = 6;
 
 function Feed({ events, replayed, loading }) {
   useNow(15000);

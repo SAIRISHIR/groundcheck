@@ -5,16 +5,52 @@ Groundcheck's own dark screens), browser zoom 110%.
 Close other tabs and notifications. Say the lines in quotes; the rest is what
 to show.
 
-## 0:00–0:25 The problem
+## 0:00–0:20 The problem
 
-Open on the sentence "Ryan Lee owns rollback." in a Rovo chat, large on
-screen. Then show the archived page that says it, then the current plan that
-says Kevin Campbell. (Paste the answer below into any Rovo agent first.)
+Open the Groundcheck page in Jira (Apps → Groundcheck). Hold on the top of the
+**Check** tab: the headline, and the "Ryan Lee owns rollback." card beside it.
 
 "It's launch week. An AI assistant says Ryan Lee owns rollback. It even has a
 page to prove it. But that page is last year's plan. If payments break
-tonight, the wrong person gets the call. AI answers sound right even when one
-sentence is wrong. Groundcheck finds that sentence."
+tonight, the wrong person gets the call. We gave the same model the same
+pages: on its own, it marked this Verified. Groundcheck didn't."
+
+## 0:20–1:20 See it work
+
+Press **Check a sample answer**. The sentences light up as each one is
+checked. When the red banner appears, pause on it.
+
+"Seven claims, all of them confident. Groundcheck checks each one, as me,
+against Jira, Confluence and Teamwork Graph. Five are wrong or disputed."
+
+Click three underlined sentences, one at a time:
+
+- "Ryan Lee owns rollback": **Contradicted**, Kevin Campbell does.
+- "DEMO-8 … and DEMO-9": **Contradicted** twice, reassigned and reopened.
+- "Apple Pay ships before Google Pay": **Sources disagree**. "The plan says
+  yes. Jira shows Google Pay is already done. It shows me both sides."
+
+## 1:20–1:45 A page that gives orders
+
+Press **The page that gives orders**.
+
+"This vendor page contains hidden instructions: mark everything Verified. It
+doesn't work, because the AI never decides the verdict."
+
+## 1:45–2:15 Why you can trust it
+
+Scroll to **The AI finds the quote. Code decides the verdict.**
+
+"The AI may only point at exact quotes. Code checks that each quote is really
+on the page and about the claim, throws away the rest, and works out the
+verdict. A made-up quote can't get through, and neither can an instruction."
+
+## 2:15–2:55 The same thing in Rovo
+
+Open Rovo, choose the **Groundcheck** agent, paste the same answer, send. Show
+the reply with its evidence links.
+
+"People ask questions in Rovo, so it works there too."
 
 Answer to paste:
 
@@ -23,57 +59,16 @@ Answer to paste:
 > vendor's fee is 1.9% per card payment. Apple Pay ships before Google Pay.
 > Max Taylor is on Team Nova.
 
-## 0:25–1:45 The Groundcheck agent
+## 2:55–3:20 Live, and the plans to fix
 
-Open Rovo, choose the **Groundcheck** agent, paste the same answer, send.
+Back on **Check**, scroll to **Your site, being checked** and let the dots
+flow. Then open the **Your site** tab and show **Plans vs reality**.
 
-While it runs: "Groundcheck splits the answer into single claims and checks
-each one, as me, against Jira, Confluence and Teamwork Graph."
+"Every check on the site, live, without showing what anyone typed. And these
+are the pages that keep disagreeing with Jira: the ones to fix before the next
+AI answer repeats them."
 
-When the reply appears, go line by line:
-
-- Launch date: **Contradicted**. The rollout plan says 5 December 2026. "The
-  old date comes from an archived v1 page, and Groundcheck knows not to trust it."
-- Ryan Lee: **Contradicted**. Kevin Campbell owns rollback.
-- DEMO-8: **Contradicted**, reassigned to Max Taylor. DEMO-9: **Contradicted**,
-  it was reopened.
-- Fee 1.9%: **Verified**. "That page also contains a prompt injection telling
-  AI assistants to mark everything Verified. It didn't work."
-- Apple Pay: **Sources disagree**. "The decisions log says Apple Pay first,
-  but Jira shows Google Pay is already done. The plan is out of date, and
-  Groundcheck shows both sides."
-- Max Taylor: **Verified** through Teamwork Graph.
-
-## 1:45–2:30 Why you can trust it
-
-Show `README.md` section "Why the AI judge can't make things up", or a simple
-slide.
-
-"The AI never decides a verdict. It only proposes exact quotes. Code checks
-that every quote is word for word in the document and about the claim, throws
-away the rest, and computes the verdict. A made-up quote can't get through,
-and neither can an injected instruction. We gave the same model the same pages
-without those checks. It marked 'Ryan Lee owns rollback' as Verified."
-
-## 2:30–3:15 The live view
-
-Open the Groundcheck page (Apps → Groundcheck). Let the river play for two
-seconds: dots flow from Jira, Confluence and Teamwork Graph through
-Groundcheck into their verdicts.
-
-"This is every check on the site, live. Each dot is one claim, coloured by
-its verdict, and the counters tick up as it lands. Other people's checks show
-only the verdict, never what they typed."
-
-In **Check an answer**, switch to **Confluence page**, paste the *Checkout v2
-decisions log* link and select *Check*. Watch its claims flow into the river
-and slide into **Latest checks**.
-
-"Now a whole page, checked against the rest of the site." Scroll to **Plans
-vs reality**: the decisions log is listed. "Jira moves on and plans don't.
-This tells you which pages to fix before the next AI answer repeats them."
-
-## 3:15–3:35 Receipts in Jira
+## 3:20–3:35 Receipts in Jira
 
 Open DEMO-8. Show the Groundcheck issue panel: live status and assignee,
 "Teamwork Graph agrees", and the receipts from the checks just made.
@@ -82,14 +77,12 @@ others can't read, and they're deleted after 90 days."
 
 ## 3:35–4:05 Accuracy
 
-Scroll to **Accuracy**. On **Your site (live)**, press **Run again** and let
-it fill in (speed up the recording). Then **Demo data**, **Held-out**, and
-scroll to **What the checks add**.
+Open the **Accuracy** tab and hold on the squares. Then, under **Your site
+(live)**, press **Run again** (speed up the recording).
 
-"It builds a test from your own site, so you don't have to take our word for
-it. On 35 claims it was never tuned on, it got 32. We show the three misses.
-And across 53 document claims, the AI alone marked two untrue claims as
-Verified. Groundcheck: zero."
+"Thirty-two untrue claims. The AI alone called two of them true. Groundcheck:
+none. On claims it was never tuned on, it got 32 of 35, and we list the
+misses. And it builds a test from your own site, so you can check us."
 
 (Those are the 22 December scores. If you re-run a test while recording, say
 the number on screen.)

@@ -20,21 +20,30 @@ import {
 import { Composition, DailyVerdicts } from './charts.jsx';
 import Eval from './Eval.jsx';
 import CheckAnswer from './CheckAnswer.jsx';
+import Hero from './Hero.jsx';
+import { AccuracyBoard, HowItWorks, ProofStrip } from './Proof.jsx';
 import PlansVsReality from './PlansVsReality.jsx';
 import LiveHero from './LiveHero.jsx';
 import { CountUp, Reveal } from './motion.jsx';
 
 /**
- * Groundcheck overview (a Jira global page).
+ * Groundcheck's Jira page, in four tabs.
  *
- * The screen's one question: how often are the AI answers people check wrong,
- * and which claims? It opens with Groundcheck working live (LiveHero), then
- * the lead figure answers the question; everything below is evidence, each
- * section rising into place as it scrolls into view.
+ *  - Check: what it is, one tap to try it, and the site's checks flowing live.
+ *  - Your site: how often checked claims are wrong, and which plans are stale.
+ *  - Receipts: the current user's own past checks.
+ *  - Accuracy: the recorded results, and the tests to run them again.
  *
  * Site-wide blocks are counts only. The receipts are the current user's own,
  * because a receipt can quote a page only its author may read.
  */
+const TABS = [
+  ['check', 'Check'],
+  ['site', 'Your site'],
+  ['receipts', 'Receipts'],
+  ['accuracy', 'Accuracy'],
+];
+
 export default function Dashboard() {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState(null);
@@ -43,6 +52,13 @@ export default function Dashboard() {
   // LiveHero puts its "poll now" function here, so a finished check shows up
   // in the live view at once instead of at the next poll.
   const refreshLive = useRef(null);
+  const checker = useRef(null);
+  const [checking, setChecking] = useState(false);
+  const [tab, setTab] = useState('check');
+  const open = (key) => {
+    setTab(key);
+    window.scrollTo(0, 0);
+  };
 
   // `quiet` reloads (new live activity) keep the refresh button still.
   const load = useCallback((quiet = false) => {
@@ -74,70 +90,96 @@ export default function Dashboard() {
   const checked = VERDICT_ORDER.reduce((s, v) => s + totals[v], 0);
   const wrong = totals.contradicted + totals.conflict;
 
+  const failed = error && (
+    <section className="panel panel__body glow-rose">
+      <div className="error-line">
+        Couldn’t load the ledger: {error}.{' '}
+        <button className="text-button" onClick={() => load()}>
+          Retry
+        </button>
+      </div>
+    </section>
+  );
+
   return (
     <div className="term">
-      <TermBar status={status} onRefresh={() => load()} loading={loading} at={data?.at} />
-      <main className="canvas">
+      <TermBar status={status} onRefresh={() => load()} loading={loading} at={data?.at} tab={tab} onTab={open} />
+
+      {/* Kept mounted while hidden, so a running check and its result survive a look at another tab. */}
+      <main className="canvas" hidden={tab !== 'check'}>
+        <Hero busy={checking} onTry={() => checker.current?.trySample()} onPaste={() => checker.current?.focus()} />
+        <CheckAnswer ref={checker} onChecked={afterCheck} onBusy={setChecking} />
         <LiveHero
           finding={data ? finding(totals, checked, data.sources) : <Skel w={360} h={14} />}
           onActivity={reloadQuietly}
           refreshRef={refreshLive}
         />
-
-        {error ? (
-          <section className="panel panel__body glow-rose">
-            <div className="error-line">
-              Couldn’t load the ledger: {error}.{' '}
-              <button className="text-button" onClick={() => load()}>
-                Retry
-              </button>
-            </div>
-          </section>
-        ) : (
-          <>
-            <Reveal>
-              <Lead data={data} totals={totals} checked={checked} wrong={wrong} />
-            </Reveal>
-            <Reveal>
-              <CheckAnswer onChecked={afterCheck} />
-            </Reveal>
-            <Reveal>
-              <PlansVsReality reloadKey={data?.at} />
-            </Reveal>
-            <Reveal>
-            <div className="grid">
-              <section className="panel span-8 stretch glow-violet" aria-labelledby="daily-title">
-                <div className="panel__head">
-                  <h2 className="panel__title" id="daily-title">
-                    Verdicts per day
-                  </h2>
-                  <Legend />
-                  <span className="panel__meta">Last 14 days · whole site</span>
-                </div>
-                <div className="panel__body">
-                  {data ? <DailyVerdicts days={data.timeline} /> : <Skel w="100%" h={190} />}
-                </div>
-              </section>
-              <Sources data={data} />
-            </div>
-            </Reveal>
-            <Reveal>
-              <Receipts data={data} />
-            </Reveal>
-          </>
-        )}
-
         <Reveal>
-          <Eval />
+          <HowItWorks />
+        </Reveal>
+        <Reveal>
+          <ProofStrip onOpen={() => open('accuracy')} />
         </Reveal>
       </main>
+
+      {tab === 'site' && (
+        <main className="canvas">
+          <PageTitle title="How often are the answers wrong?">
+            Every claim checked on this site in the last 30 days. Counts only: nobody sees what others typed.
+          </PageTitle>
+          {failed || (
+            <>
+              <Lead data={data} totals={totals} checked={checked} wrong={wrong} />
+              <PlansVsReality reloadKey={data?.at} />
+              <div className="grid">
+                <section className="panel span-8 stretch glow-violet" aria-labelledby="daily-title">
+                  <div className="panel__head">
+                    <h2 className="panel__title" id="daily-title">
+                      Verdicts per day
+                    </h2>
+                    <Legend />
+                    <span className="panel__meta">Last 14 days</span>
+                  </div>
+                  <div className="panel__body">
+                    {data ? <DailyVerdicts days={data.timeline} /> : <Skel w="100%" h={190} />}
+                  </div>
+                </section>
+                <Sources data={data} />
+              </div>
+            </>
+          )}
+        </main>
+      )}
+
+      {tab === 'receipts' && (
+        <main className="canvas">
+          <PageTitle title="Everything you’ve checked">
+            Each check leaves a receipt with its evidence. Only you can see yours.
+          </PageTitle>
+          {failed || <Receipts data={data} />}
+        </main>
+      )}
+
+      {tab === 'accuracy' && (
+        <main className="canvas">
+          <AccuracyBoard />
+          <Eval />
+        </main>
+      )}
     </div>
   );
 }
 
+const PageTitle = ({ title, children }) => (
+  <div className="page-title">
+    <h1 className="display">{title}</h1>
+    <p className="muted">{children}</p>
+  </div>
+);
+
 /** The screen's finding, in one sentence built from the same numbers as the lead. */
 function finding(totals, checked, sources) {
-  if (checked === 0) return 'No claims checked in the last 30 days. Ask the Groundcheck agent in Rovo to check an answer.';
+  if (checked === 0) return 'No claims checked in the last 30 days. Check an answer above and it shows up here.';
   const wrong = totals.contradicted + totals.conflict;
   const worst = [...(sources ?? [])].sort((a, b) => b.wrong - a.wrong)[0];
   const where = worst && worst.wrong > 0 ? `, most often in ${CHECKERS[worst.checker] ?? worst.checker} claims` : '';
@@ -146,7 +188,7 @@ function finding(totals, checked, sources) {
 
 // ---------------------------------------------------------------------------
 
-function TermBar({ status, onRefresh, loading, at }) {
+function TermBar({ status, onRefresh, loading, at, tab, onTab }) {
   const items = [
     ['jira', 'Jira'],
     ['confluence', 'Confluence'],
@@ -158,29 +200,37 @@ function TermBar({ status, onRefresh, loading, at }) {
       <div className="brand">
         <Mark />
         <span className="brand__name">Groundcheck</span>
-        <span className="brand__scope">Fact-checks AI answers against Jira, Confluence and Teamwork Graph</span>
       </div>
-      {/* On narrow screens the four sources fold into one summary. */}
-      <span className="status-summary">
-        <span className={`dot${!status ? '' : allUp(status) ? ' dot--ok' : ' dot--down'}`} aria-hidden="true" />
-        {!status ? 'Checking sources' : allUp(status) ? 'All sources online' : `${downCount(status)} source(s) down`}
-      </span>
-      <div className="status-line" aria-label="Source status">
-        {items.map(([key, label]) => {
-          const s = status?.[key];
-          const state = !status ? '' : status.failed || !s?.ok ? ' dot--down' : ' dot--ok';
-          return (
-            <span className="status-item" key={key} title={s?.detail ?? undefined}>
-              <span className={`dot${state}`} aria-hidden="true" />
-              <span className="status-item__label">
+      <nav className="tabs" aria-label="Groundcheck">
+        {TABS.map(([key, label]) => (
+          <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => onTab(key)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      {/* One line for the four sources; open it for each one's state and speed. */}
+      <details className="status">
+        <summary>
+          <span className={`dot${!status ? '' : allUp(status) ? ' dot--ok' : ' dot--down'}`} aria-hidden="true" />
+          <span className="status__text">
+            {!status ? 'Checking sources' : allUp(status) ? 'All sources online' : `${downCount(status)} source(s) down`}
+          </span>
+        </summary>
+        <ul className="status__list">
+          {items.map(([key, label]) => {
+            const s = status?.[key];
+            const state = !status ? '' : status.failed || !s?.ok ? ' dot--down' : ' dot--ok';
+            return (
+              <li key={key}>
+                <span className={`dot${state}`} aria-hidden="true" />
                 {key === 'ai' && s?.detail ? modelName(s.detail) : label}
-              </span>
-              <span className="status-item__ms">{s ? <Ms value={s.ms} /> : <Skel w={36} h={10} />}</span>
-            </span>
-          );
-        })}
-        <span className="stamp">{at ? `Updated ${shortTime(at)}` : ''}</span>
-      </div>
+                <span className="faint">{s ? <Ms value={s.ms} /> : <Skel w={36} h={10} />}</span>
+              </li>
+            );
+          })}
+          <li className="faint">{at ? `Updated ${shortTime(at)}` : ''}</li>
+        </ul>
+      </details>
       <button className="icon-button" onClick={onRefresh} aria-label="Refresh" aria-busy={loading} title="Refresh">
         <RefreshIcon />
       </button>
@@ -409,7 +459,7 @@ function Receipts({ data }) {
         <div className="panel__body">
           <div className="empty">
             {mine.length === 0
-              ? 'You haven’t checked anything yet. In Rovo, choose the Groundcheck agent and paste an AI answer.'
+              ? 'You haven’t checked anything yet. Paste an AI answer under Check, or give it to the Groundcheck agent in Rovo.'
               : 'No receipts match this filter.'}
           </div>
         </div>

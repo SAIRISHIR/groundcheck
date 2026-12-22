@@ -32,9 +32,9 @@ export default function PlansVsReality({ reloadKey }) {
         <span className="panel__meta">Pages that disagree with live work · last 30 days · pages you can read</span>
       </div>
       <div className="panel__body" style={{ paddingTop: 0 }}>
-        <p className="muted small" style={{ marginBottom: 12 }}>
+        <p className="muted small" style={{ margin: '8px 0 12px' }}>
           Built from every <em>Sources disagree</em> verdict, and every claim found wrong when a page was checked with{' '}
-          <em>Confluence page</em> above. Jira changes as work happens and plans don’t, so these pages are the ones to
+          <em>Confluence page</em>. Jira changes as work happens and plans don’t, so these pages are the ones to
           update before the next AI answer repeats them.
         </p>
         {error ? (

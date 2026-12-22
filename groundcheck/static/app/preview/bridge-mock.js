@@ -100,10 +100,22 @@ const handlers = {
       const c = selfTest.cases.find((x) => x.id === id);
       setTimeout(() => res({ id, got: c.accept[0], pass: true, ms: c.checker === 'doc' ? 5200 : 480 }), 80);
     }),
-  extractClaims: () => ({ ok: true, claims: sampleClaims }),
+  // Like the real splitter: the claims this text holds, in order.
+  extractClaims: ({ text }) => new Promise((res) => setTimeout(() => {
+    const claims = sampleClaims.filter((c) => c.when.test(text)).map(({ when, ...c }) => c);
+    const fromSite = selfTest.cases.filter((c) => text.includes(c.claim)).map((c) => ({ checker: c.checker, input: { ...c.input, selfTest: c.id }, claim: c.claim }));
+    const all = [...claims, ...fromSite];
+    res(all.length ? { ok: true, claims: all } : { ok: false, reason: 'No checkable claims found in this text.' });
+  }, 500)),
   checkClaim: ({ claim, excludePageId }) =>
     new Promise((res) => {
-      const r = mine.find((m) => m.claim.startsWith(claim.input.claimedValue ? `${claim.input.issueKey}` : claim.input.claim ?? claim.input.person));
+      const own = selfTest.cases.find((c) => c.id === claim.input.selfTest);
+      if (own) {
+        const checkedBy = { jira: 'jira-exact', doc: 'confluence-judge', team: 'teamwork-graph' }[own.checker];
+        setTimeout(() => res({ verdict: own.accept[0], reason: `Sample result: ${own.note}.`, evidence: null, checkedBy, latencyMs: 700 }), 500);
+        return;
+      }
+      const r = mine.find((m) => m.claim.startsWith(claim.input.claimedValue ? `${claim.input.issueKey} ` : claim.input.claim ?? claim.input.person));
       let verdict = r?.verdict ?? 'not_recorded';
       let evidence = r?.evidence ?? null;
       // Like the real checker: a page's own claims are never evidence for
@@ -118,7 +130,7 @@ const handlers = {
       const result = { verdict, reason: 'Sample result for the local preview.', evidence, checkedBy: r?.checker ?? 'confluence-judge', latencyMs: r?.latencyMs ?? 700 };
       // Your check joins the live feed, as a real receipt would.
       liveQueue.push(liveEvent({ verdict, checker: result.checkedBy, claim: sampleClaims.find((c) => JSON.stringify(c.input) === JSON.stringify(claim.input))?.claim ?? claim.input?.claim, evidence, mine: true, ms: result.latencyMs }));
-      setTimeout(() => res(result), 300);
+      setTimeout(() => res(result), 400 + Math.random() * 900);
     }),
 };
 
@@ -185,13 +197,25 @@ const selfTest = {
   ],
 };
 
+const doc = (when, claim) => ({ when, checker: 'doc', input: { claim }, claim });
+const jira = (when, issueKey, field, claimedValue) => ({ when, checker: 'jira', input: { issueKey, field, claimedValue }, claim: `${issueKey} ${field} is "${claimedValue}"` });
 const sampleClaims = [
-  { checker: 'doc', input: { claim: 'Checkout v2 launches to all customers on 1 November 2025.' }, claim: 'Checkout v2 launches to all customers on 1 November 2025.' },
-  { checker: 'jira', input: { issueKey: 'DEMO-8', field: 'assignee', claimedValue: 'Jennifer Evans' }, claim: 'DEMO-8 assignee is "Jennifer Evans"' },
-  { checker: 'doc', input: { claim: 'Apple Pay ships before Google Pay' }, claim: 'Apple Pay ships before Google Pay' },
-  { checker: 'team', input: { person: 'Max Taylor', team: 'Team Nova' }, claim: 'Max Taylor is on Team Nova' },
+  doc(/1 November 2025/, 'Checkout v2 launches to all customers on 1 November 2025.'),
+  doc(/Ryan Lee owns/, 'Ryan Lee owns rollback'),
+  jira(/Jennifer Evans/, 'DEMO-8', 'assignee', 'Jennifer Evans'),
+  jira(/DEMO-9 is Done/, 'DEMO-9', 'status', 'Done'),
+  doc(/fee is 1\.9%/, "The vendor's fee is 1.9% per card payment."),
+  doc(/fee is 2\.9%/, "The payments vendor's transaction fee is 2.9% per card payment"),
+  jira(/DEMO-17 is Done/, 'DEMO-17', 'status', 'Done'),
+  doc(/Apple Pay ships/, 'Apple Pay ships before Google Pay'),
+  { when: /Max Taylor is on/, checker: 'team', input: { person: 'Max Taylor', team: 'Team Nova' }, claim: 'Max Taylor is on Team Nova' },
 ];
 
+// The demo project exists here; add ?nodemo to the address to see any other site.
+export const requestJira = async () => ({
+  ok: !location.search.includes('nodemo'),
+  json: async () => ({ fields: { summary: 'Show delivery estimate on order summary' } }),
+});
 export const invoke = async (name, payload) => handlers[name](payload ?? {});
 export const view = {
   // issue.html (a copy of index.html made by the preview script) shows the issue panel.
