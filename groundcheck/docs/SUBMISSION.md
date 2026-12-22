@@ -39,7 +39,7 @@ Groundcheck works on any Jira site with Rovo; no demo data is needed.
    an MCP client (for example `claude mcp add --transport http groundcheck <url>`)
    and sign in.
 
-Notes: the **Demo data** tab of the accuracy test (65 known-answer claims)
+Notes: the **Demo data** tab of the accuracy test (140 known-answer claims)
 only applies to our demo site; the live test works anywhere. AI judging is
 capped at 300 calls per site per day.
 
