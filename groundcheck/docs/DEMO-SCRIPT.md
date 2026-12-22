@@ -5,6 +5,23 @@ Groundcheck's own dark screens), browser zoom 110%.
 Close other tabs and notifications. Say the lines in quotes; the rest is what
 to show.
 
+## Short version: after the animated intro (3 minutes)
+
+The animated intro is 1:32 and already covers the problem and how the verdict
+is made. Record only these, and stay under 3:15 so the total is under 5:00.
+The lines to say are in the full script below.
+
+| Time | Show |
+|---|---|
+| 0:00–1:00 | **See it work**: Check a sample answer, then click three sentences |
+| 1:00–1:20 | **The page that gives orders** |
+| 1:20–1:55 | **Rovo**: paste the answer into the Groundcheck agent |
+| 1:55–2:10 | **Your site** tab: Plans vs reality |
+| 2:10–2:25 | **DEMO-8**: the issue panel and receipts |
+| 2:25–2:55 | **Accuracy**: 3 of 62 against 1 of 62, and name the miss |
+
+If you have no intro, use the full script:
+
 ## 0:00–0:20 The problem
 
 Open the Groundcheck page in Jira (Apps → Groundcheck). Hold on the top of the
