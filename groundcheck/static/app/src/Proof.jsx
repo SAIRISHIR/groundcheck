@@ -76,11 +76,12 @@ export function AccuracyBoard() {
   return (
     <section className="panel glow-violet board" aria-labelledby="board-title">
       <h1 className="display" id="board-title">
-        In these tests, it never called an untrue claim true.
+        One untrue claim in 62 got through. Here it is.
       </h1>
       <p className="muted board__sub">
         {untrue.of} untrue claims about documents, judged twice: by the AI alone, and by the same AI with Groundcheck’s
-        checks around it.
+        checks around it. The one that got through: “Kevin Campbell owned rollback for checkout v1”. Kevin owns it for v2, and
+        both checkers mixed up the versions.
       </p>
       <Squares name="The AI alone" wrong={untrue.aiAlone} of={untrue.of} />
       <Squares name="Groundcheck" wrong={untrue.groundcheck} of={untrue.of} ours />
@@ -105,9 +106,10 @@ export function AccuracyBoard() {
         </div>
       </dl>
       <p className="board__note">
-        On document claims it was never tuned on, Groundcheck and the AI alone tie at {heldOutDocuments.groundcheck} of{' '}
-        {heldOutDocuments.of}. The difference is the kind of mistake: Groundcheck’s misses were “Not recorded” or the wrong
-        kind of “no”. One of the AI’s two mistakes is debatable. We wrote these claims ourselves, about our demo project, on a
+        Groundcheck is not more accurate than the AI alone: on document claims it was never tuned on, it got{' '}
+        {heldOutDocuments.groundcheck} of {heldOutDocuments.of} and the AI alone {heldOutDocuments.aiAlone}. Most of its misses
+        were a cautious “Not recorded” or the wrong kind of “no”, and every verdict comes with the record behind it. One of
+        the AI’s three mistakes is debatable. “Untrue” here includes claims that are disputed or not recorded. We wrote these claims ourselves, about our demo project, on a
         small scale. Recorded {date}; run them again below.
       </p>
     </section>

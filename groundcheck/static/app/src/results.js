@@ -8,9 +8,9 @@
  */
 export const RECORDED = {
   date: '22 December 2026',
-  heldOut: { right: 32, of: 35 },
+  heldOut: { right: 68, of: 75 },
   liveSite: { right: 24, of: 24 },
-  documents: { of: 53, groundcheck: 50, aiAlone: 48 },
-  heldOutDocuments: { of: 25, groundcheck: 22, aiAlone: 22 },
-  untrue: { of: 32, groundcheck: 0, aiAlone: 2 }, // untrue claims marked Verified
+  documents: { of: 93, groundcheck: 86, aiAlone: 87 },
+  heldOutDocuments: { of: 65, groundcheck: 58, aiAlone: 61 },
+  untrue: { of: 62, groundcheck: 1, aiAlone: 3 }, // untrue claims marked Verified
 };

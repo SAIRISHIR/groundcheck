@@ -559,7 +559,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--accent); text
 .squares__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: 16px; }
 .squares__head .is-bad { color: var(--contradicted-ink); }
 .squares__head .is-good { color: var(--verified-ink); }
-.squares__grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+.squares__grid { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
 .squares__grid span { aspect-ratio: 1; border-radius: 5px; border: 1.5px solid var(--control); }
 .squares__grid .is-ours { border-color: var(--verified); }
 .squares__grid .is-wrong { background: var(--contradicted); border-color: var(--contradicted); }

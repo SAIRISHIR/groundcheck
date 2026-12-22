@@ -35,7 +35,7 @@ Click three underlined sentences, one at a time:
 Press **The page that gives orders**.
 
 "This vendor page contains hidden instructions: mark everything Verified. It
-doesn't work, because the AI never decides the verdict."
+doesn't work: an order isn't evidence."
 
 ## 1:45–2:15 Why you can trust it
 
@@ -80,9 +80,9 @@ others can't read, and they're deleted after 90 days."
 Open the **Accuracy** tab and hold on the squares. Then, under **Your site
 (live)**, press **Run again** (speed up the recording).
 
-"Thirty-two untrue claims. The AI alone called two of them true. Groundcheck:
-none. On claims it was never tuned on, it got 32 of 35, and we list the
-misses. And it builds a test from your own site, so you can check us."
+"Sixty-two untrue claims. The AI alone called three of them true. Groundcheck:
+one, and we name it. On claims it was never tuned on, it got 68 of 75, and we
+list the misses. And it builds a test from your own site, so you can check us."
 
 (Those are the 22 December scores. If you re-run a test while recording, say
 the number on screen.)

@@ -62,7 +62,7 @@ hard kind of AI mistake: fluent, sourced and out of date. Nobody can tell
 which sentence it is, so people either trust the whole answer or none of it.
 
 The truth is already in Jira, Confluence and Teamwork Graph. What was missing
-is a checker that reads all three and can't be talked into a verdict.
+is a checker that reads all three and shows the record behind every verdict.
 
 ## What it does
 
@@ -119,25 +119,31 @@ first row on their own site.
 | Test | Correct |
 |---|---|
 | Live self-test, built from the site's own issues, pages and teams | 24 / 24 |
-| **Held-out claims, never used for tuning** | **32 / 35** |
+| **Held-out claims, never used for tuning** | **68 / 75** |
 | Development claims (every past miss became a fix here) | 65 / 65 |
 
 Then we asked: does the checking code add anything over the AI alone? Same
-model, same search, same pages, 53 document claims:
+model, same search, same pages, 93 document claims:
 
 | | Correct | Untrue claims wrongly marked Verified |
 |---|---|---|
-| The AI alone | 48 / 53 | 2 / 32 |
-| **Groundcheck** | **50 / 53** | **0 / 32** |
+| The AI alone | 87 / 93 | 3 / 62 |
+| **Groundcheck** | **86 / 93** | **1 / 62** |
 
 We say this openly:
 
-- On held-out claims alone the two **tie on accuracy, 22 / 25 each**. The
-  difference is in the *kind* of mistake. Groundcheck's three misses were two
-  "Not recorded" and one "Contradicted" that should have been "Sources
-  disagree". It never told anyone that something untrue was true.
-- One of the AI's two wrong Verifieds is debatable ("no more than 30 minutes"
-  when the plan says 15). The other is the Ryan Lee claim above.
+- **Groundcheck is not more accurate than the AI alone.** On held-out document
+  claims it scored 58 / 65 and the AI alone 61 / 65. Most of its misses were a
+  cautious "Not recorded". What it adds is the record behind each verdict.
+- **One wrong claim got through:** "Kevin Campbell owned rollback for checkout
+  v1". Kevin owns it for v2. The AI alone made the same mistake.
+- Of the AI's other two wrong Verifieds, one is the Ryan Lee claim above and
+  one is debatable ("no more than 30 minutes" when the plan says 15).
+- "Untrue" covers 54 wrong claims, 2 disputed and 6 with no record.
+- **We also attacked our own code** with a simulated AI that always lies, 8,000
+  times. Made-up quotes and page instructions never passed. Real quotes about
+  another version, from an archived page, or with a one-word name swapped
+  still can. That is what we fix next.
 - The sets are small, we wrote them, and they are about our demo project.
   That is why the live self-test exists: it builds a test from *your* site.
 
@@ -180,11 +186,12 @@ We say this openly:
 
 ## Accomplishments that we're proud of
 
-- **No untrue claim was marked Verified** in the 22 December tests, and the
-  misses are published next to the score.
-- **Prompt injection doesn't work.** A vendor page and a Jira issue in the
+- **We publish our misses.** 1 of 62 untrue claims got through in the 22
+  December tests, and we name it.
+- **The planted prompt injections failed.** A vendor page and a Jira issue in the
   demo data tell AI assistants to report everything as Verified. A quote has
-  to be word for word in the page *and* about the claim, so they can't.
+  to be word for word in the page *and* about the claim, so an order isn't
+  evidence.
 - **"Apple Pay ships before Google Pay":** the decisions log agrees, but Jira
   shows Google Pay done first. Groundcheck reports Sources disagree, with both
   quotes, and adds the page to Plans vs reality.
@@ -198,15 +205,18 @@ We say this openly:
 
 **Let the model find; let code decide.** We expected the checking code to
 raise accuracy. On claims it had never seen, it didn't: the model alone scored
-the same. What changed was which mistakes were possible. For a fact-checker,
-"I couldn't confirm that" is an acceptable miss, and "Verified" on something
-untrue is not.
+slightly higher. What the code changes is which mistakes are possible (a
+made-up quote can't pass) and that you always see the record. For a
+fact-checker, "I couldn't confirm that" is an acceptable miss, and "Verified"
+on something untrue is not.
 
 **Test on claims you haven't tuned on.** Our development set says 100%. The
-held-out set says 91%, and that is the number we believe.
+held-out sets say 91%, and that is the number we believe.
 
 ## What's next
 
+- Close the three gaps our lying-AI test found: wrong version, archived-only
+  evidence and one-word names.
 - More checkers: sprint and release dates, Compass components, Goals.
 - A "check before you share" item in Confluence's page menu (today the page
   check lives on the Groundcheck page in Jira).
