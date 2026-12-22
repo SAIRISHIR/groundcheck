@@ -192,7 +192,11 @@ export function Evidence({ evidence }) {
   const items =
     evidence.source === 'documents'
       ? evidence.items ?? []
-      : [{ ...evidence, stance: null, kind: 'confluence' }];
+      : evidence.quote
+        ? [{ ...evidence, stance: null, kind: 'confluence' }]
+        : [];
+  // A page check that found nothing still says which page was checked, and no quote.
+  if (items.length === 0) return <p className="muted">No record addresses this claim.</p>;
   return (
     <ul className="evidence">
       {items.map((item) => (
