@@ -114,6 +114,7 @@ function LiveTest() {
 // held-out set it has never been tuned on, or both.
 const SPLITS = {
   holdout: { label: 'Held-out', test: (c) => c.split === 'holdout' },
+  holdout2: { label: 'Held-out 2', test: (c) => c.split === 'holdout2' },
   dev: { label: 'Development', test: (c) => c.split === 'dev' },
   all: { label: 'All', test: () => true },
 };
@@ -185,7 +186,7 @@ function DemoTest() {
         runCase={(id) => invoke('runEvalCase', { id, mode: judge })}
         onDone={save}
         description={
-          (split === 'holdout'
+          (split.startsWith('holdout')
             ? 'Claims written from the answer key and never used to tune Groundcheck: other date formats, paraphrases, negations. '
             : split === 'dev'
             ? 'Claims Groundcheck was tuned on: every earlier miss became a fix and stayed here. '
