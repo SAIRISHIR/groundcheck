@@ -197,38 +197,36 @@ when nothing current addresses the claim, and that case is in the eval.
 
 ## Design
 
-Groundcheck's screens use one black and violet system
+Groundcheck's page is laid out like a trading terminal, because the job is the
+same: read a claim against live records, fast. One black and violet system
 ([`static/app/src/index.css`](static/app/src/index.css)):
 
-- **Black as the base,** with a trace of violet, so the light has somewhere to
-  glow.
-- **Electric violet as the one accent:** the primary button, the selection
-  line, the product mark, the headline's key phrase and the light behind every
-  box. Three neighbours on the colour wheel (indigo, violet, orchid) tell the
-  boxes apart.
-- **Verdict hues away from the accent:** teal Verified, rose Contradicted, slate
-  Not recorded, and gold Sources disagree, violet's complement. A verdict is
+- **A command line first.** Paste an answer and press Enter, or type a number:
+  `11` to `16` run the ready-made answers, `1` to `4` open the screens. Every
+  number is also a button, so nobody has to type.
+- **Tiled panes, no decoration.** The menu, the answer with its evidence, and
+  the live tape sit side by side on one screen, with one-pixel lines, square
+  corners and no shadows.
+- **Violet where a trading terminal has amber:** labels, title bars, the
+  selection and anything you can act on. Values are white.
+- **Verdict colours away from violet:** green Verified, red Contradicted, grey
+  Not recorded, and yellow Sources disagree, violet's complement. A verdict is
   never mistaken for a button. Every text colour reaches 4.5:1 contrast on
   every surface and every chart mark 3:1, computed rather than eyeballed.
-- **Geometric ornament,** drawn for this app
-  ([`Pattern.jsx`](static/app/src/Pattern.jsx)): woven strips of triangles and
-  diamonds, and chevrons with light running along them, inspired by African
-  textile and beadwork geometry and by Afrofuturism.
-- **Energy as feedback:** a check charges a glowing bar and releases one wave
-  of light across the verdict. With reduced motion on, everything holds still.
-- **Headlines in Chakra Petch,** whose cut corners match the ornament. Text in
-  Public Sans, figures in IBM Plex Mono so digits stack in columns. All three
-  are bundled, so the app makes no external requests and stays Runs on
-  Atlassian.
+- **Motion means something happened:** a new print on the tape lights up and
+  settles, and a dot in the flow is a real check. With reduced motion on,
+  everything holds still.
+- **One face, IBM Plex Mono,** so digits stack in columns. It is bundled, so
+  the app makes no external requests and stays Runs on Atlassian.
 - **The marked-up answer:** checked sentences are underlined in their verdict's
   colour, with a different line for each verdict (wavy, double, solid, dotted)
   so colour is never the only signal. A claim is matched to its sentence by
   shared words ([`annotate.js`](static/app/src/annotate.js)); this is display
   only and never affects a verdict.
-- **Four tabs, one job each:** Check, Your site, Receipts, Accuracy. The
+- **Four screens, one job each:** Check, Your site, Receipts, Accuracy. The
   recorded scores shown there live in [`results.js`](static/app/src/results.js);
   update it with this README whenever the evals are run again.
-- **A source status menu** probes Jira, Confluence, Teamwork Graph and the AI
+- **The top bar** probes Jira, Confluence, Teamwork Graph and the AI
   model as you on every load, with response times.
 - **Honest states:** loading shows flat bars at each value's real size, a real
   zero prints as 0, a missing value is a dash, and errors appear inside the

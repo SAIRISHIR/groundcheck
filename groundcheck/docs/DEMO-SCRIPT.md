@@ -1,14 +1,15 @@
 # Groundcheck demo video script (about 4½ minutes, keep it under 5)
 
 Record at 1920×1080 in Jira on the demo site, Jira's dark theme (it matches
-Groundcheck's own dark screens), browser zoom 110%.
+Groundcheck's own black screens), browser zoom 110%. Collapse Jira's sidebar so
+the three panes sit side by side.
 Close other tabs and notifications. Say the lines in quotes; the rest is what
 to show.
 
 ## 0:00–0:20 The problem
 
-Open the Groundcheck page in Jira (Apps → Groundcheck). Hold on the top of the
-**Check** tab: the headline, and the "Ryan Lee owns rollback." card beside it.
+Open the Groundcheck page in Jira (Apps → Groundcheck). Hold on the **Start
+here** pane: the headline, and the "Ryan Lee owns rollback." case under it.
 
 "It's launch week. An AI assistant says Ryan Lee owns rollback. It even has a
 page to prove it. But that page is last year's plan. If payments break
@@ -17,8 +18,9 @@ pages: on its own, it marked this Verified. Groundcheck didn't."
 
 ## 0:20–1:20 See it work
 
-Press **Check a sample answer**. The sentences light up as each one is
-checked. When the red banner appears, pause on it.
+Click the command line, type `11` and press **Enter**. The sentences light up as
+each one is checked, and each check prints on the tape. When the red banner
+appears, pause on it.
 
 "Seven claims, all of them confident. Groundcheck checks each one, as me,
 against Jira, Confluence and Teamwork Graph. Five are wrong or disputed."
@@ -32,14 +34,15 @@ Click three underlined sentences, one at a time:
 
 ## 1:20–1:45 A page that gives orders
 
-Press **The page that gives orders**.
+Type `13` and press **Enter** (The page that gives orders). The old
+text is already selected, so just type over it.
 
 "This vendor page contains hidden instructions: mark everything Verified. It
 doesn't work, because the AI never decides the verdict."
 
 ## 1:45–2:15 Why you can trust it
 
-Scroll to **The AI finds the quote. Code decides the verdict.**
+Scroll to the **How a verdict is made** pane.
 
 "The AI may only point at exact quotes. Code checks that each quote is really
 on the page and about the claim, throws away the rest, and works out the
@@ -61,8 +64,8 @@ Answer to paste:
 
 ## 2:55–3:20 Live, and the plans to fix
 
-Back on **Check**, scroll to **Your site, being checked** and let the dots
-flow. Then open the **Your site** tab and show **Plans vs reality**.
+Back on **1 Check**, scroll to the **Flow** pane and let the dots run. Then open
+**2 Your site** and show **Plans vs reality**.
 
 "Every check on the site, live, without showing what anyone typed. And these
 are the pages that keep disagreeing with Jira: the ones to fix before the next
@@ -77,7 +80,7 @@ others can't read, and they're deleted after 90 days."
 
 ## 3:35–4:05 Accuracy
 
-Open the **Accuracy** tab and hold on the squares. Then, under **Your site
+Open **4 Accuracy** and hold on the squares. Then, under **Your site
 (live)**, press **Run again** (speed up the recording).
 
 "Thirty-two untrue claims. The AI alone called two of them true. Groundcheck:

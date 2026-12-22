@@ -24,7 +24,7 @@ export default function PlansVsReality({ reloadKey }) {
   const pages = data?.pages ?? [];
 
   return (
-    <section className="panel glow-violet" aria-labelledby="plans-title">
+    <section className="panel" aria-labelledby="plans-title">
       <div className="panel__head">
         <h2 className="panel__title" id="plans-title">
           Plans vs reality
@@ -33,8 +33,8 @@ export default function PlansVsReality({ reloadKey }) {
       </div>
       <div className="panel__body" style={{ paddingTop: 0 }}>
         <p className="muted small" style={{ margin: '8px 0 12px' }}>
-          Built from every <em>Sources disagree</em> verdict, and every claim found wrong when a page was checked with{' '}
-          <em>Confluence page</em>. Jira changes as work happens and plans don’t, so these pages are the ones to
+          Built from every <em>Sources disagree</em> verdict, and every claim found wrong when a <em>Page</em> was
+          checked. Jira changes as work happens and plans don’t, so these pages are the ones to
           update before the next AI answer repeats them.
         </p>
         {error ? (

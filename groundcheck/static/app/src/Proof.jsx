@@ -4,10 +4,13 @@ import { RECORDED } from './results.js';
 /** How a verdict is made: three steps, in order, because the order is the point. */
 export function HowItWorks() {
   return (
-    <section className="how" aria-labelledby="how-title">
-      <h2 className="display" id="how-title">
-        The AI finds the quote. Code decides the verdict.
-      </h2>
+    <section className="panel" aria-labelledby="how-title">
+      <div className="panel__head">
+        <h2 className="panel__title" id="how-title">
+          How a verdict is made
+        </h2>
+      </div>
+      <p className="how__lead">The AI finds the quote. Code decides the verdict.</p>
       <ol className="how__steps">
         <li>
           <h3>Split</h3>
@@ -26,26 +29,39 @@ export function HowItWorks() {
   );
 }
 
-/** The recorded numbers, small, for the front page. */
+/** The recorded numbers, small, for the first screen. */
 export function ProofStrip({ onOpen }) {
   const { untrue, heldOut, date } = RECORDED;
   return (
-    <section className="strip" aria-label="Recorded accuracy">
-      <div>
-        <span className="strip__n">
-          {untrue.groundcheck} of {untrue.of}
-        </span>
-        <span className="strip__t">untrue claims marked Verified. The AI alone: {untrue.aiAlone}.</span>
+    <section className="panel" aria-labelledby="strip-title">
+      <div className="panel__head">
+        <h2 className="panel__title" id="strip-title">
+          Recorded accuracy
+        </h2>
+        <button className="text-button panel__meta" onClick={onOpen}>
+          See the tests
+        </button>
       </div>
-      <div>
-        <span className="strip__n">
-          {heldOut.right} of {heldOut.of}
-        </span>
-        <span className="strip__t">right on claims it was never tuned on. The misses are listed.</span>
-      </div>
-      <button className="button button--secondary" onClick={onOpen}>
-        See the tests
-      </button>
+      <dl className="strip">
+        <div>
+          <dt>Untrue claims marked Verified</dt>
+          <dd>
+            {untrue.groundcheck} of {untrue.of}
+          </dd>
+        </div>
+        <div>
+          <dt>The same, by the AI alone</dt>
+          <dd className="is-bad">
+            {untrue.aiAlone} of {untrue.of}
+          </dd>
+        </div>
+        <div>
+          <dt>Right on claims never used for tuning</dt>
+          <dd>
+            {heldOut.right} of {heldOut.of}
+          </dd>
+        </div>
+      </dl>
       <p className="strip__note">Measured on our demo project, {date}.</p>
     </section>
   );
@@ -74,7 +90,12 @@ function Squares({ name, wrong, of, ours }) {
 export function AccuracyBoard() {
   const { untrue, documents, heldOut, heldOutDocuments, liveSite, date } = RECORDED;
   return (
-    <section className="panel glow-violet board" aria-labelledby="board-title">
+    <section className="panel board" aria-label="Recorded results">
+      <div className="panel__head">
+        <h2 className="panel__title">Recorded results</h2>
+        <span className="panel__meta">{date}</span>
+      </div>
+      <div className="board__body">
       <h1 className="display" id="board-title">
         In these tests, it never called an untrue claim true.
       </h1>
@@ -110,6 +131,7 @@ export function AccuracyBoard() {
         kind of “no”. One of the AI’s two mistakes is debatable. We wrote these claims ourselves, about our demo project, on a
         small scale. Recorded {date}; run them again below.
       </p>
+      </div>
     </section>
   );
 }

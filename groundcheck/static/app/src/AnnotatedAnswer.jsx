@@ -37,77 +37,73 @@ export default function AnnotatedAnswer({ text, claims, results, done, planted, 
   return (
     <div className="result" aria-live="polite">
       <Outcome claims={claims} results={results} done={done} planted={planted} sentences={sentences} verdictOf={verdictOf} />
-      <div className="result__cols">
-        <div className="answer">
-          <div className="answer__stick">
-          <h3 className="answer__title">{page ? `Claims on “${page.title}”` : 'The answer, marked up'}</h3>
-          {page && (
-            <p className="faint small">
-              Checked against every other record{page.truncated ? ' (first part of a long page)' : ''}.
-            </p>
-          )}
-          <p className={`answer__text${text == null || text.includes('\n') ? ' answer__text--lines' : ''}`}>
-            {sentences.map((s, i) => {
-              const v = verdictOf(i);
-              if (v.state === 'none') return <span key={i} className="answer__line answer__plain">{s} </span>;
-              const tone = v.state === 'pending' ? 'pending' : VERDICTS[v.verdict]?.tone ?? 'neutral';
-              const toggle = () => setPicked((p) => (p === i ? null : i));
-              // A span, not a <button>: a button is a box and cannot wrap
-              // across lines the way a sentence in a paragraph does.
-              return (
-                <span key={i} className="answer__line">
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    className={`mk mk--${tone}`}
-                    aria-pressed={picked === i}
-                    aria-label={`${s} ${v.state === 'pending' ? 'Checking' : VERDICTS[v.verdict]?.label ?? ''}`}
-                    onClick={toggle}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())}
-                  >
-                    {s}
-                  </span>{' '}
-                </span>
-              );
-            })}
-          </p>
-          <p className="faint small answer__hint">Choose a sentence to see only its evidence.</p>
-          </div>
-        </div>
-
-        <div className="proof">
-          <div className="proof__head">
-            <h3 className="answer__title">What the records say</h3>
-            {picked !== null && (
-              <button className="text-button" onClick={() => setPicked(null)}>
-                Show all {claims.length}
-              </button>
-            )}
-          </div>
-          <ul className="proof__list">
-            {shown.map(({ c, i }) => {
-              const r = results[i];
-              return (
-                <li className={`proof__card${r ? ` proof__card--${VERDICTS[r.verdict]?.tone ?? 'neutral'}` : ''}`} key={`${i}-${c.claim}`}>
-                  <div className="check__head">
-                    {r ? <Pill verdict={r.verdict} /> : <Skel w={96} h={22} />}
-                    <span className="faint small">{CHECKERS[r?.checkedBy] ?? CHECKERS_BY_KIND[c.checker]}</span>
-                    <span className="check__time">{r ? <Ms value={r.latencyMs ?? null} /> : null}</span>
-                  </div>
-                  <p className="proof__claim">{c.claim}</p>
-                  {r?.evidence ? <Evidence evidence={r.evidence} /> : r ? <p className="reason small">{r.reason}</p> : null}
-                  {r?.evidence && r.reason && (
-                    <details className="why">
-                      <summary>Why this verdict</summary>
-                      <p>{r.reason}</p>
-                    </details>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      <div className="answer">
+        <h3 className="answer__title">{page ? `Claims on “${page.title}”` : 'The answer, marked up'}</h3>
+        {page && (
+          <p className="faint small">Checked against every other record{page.truncated ? ' (first part of a long page)' : ''}.</p>
+        )}
+        <p className={`answer__text${text == null || text.includes('\n') ? ' answer__text--lines' : ''}`}>
+          {sentences.map((s, i) => {
+            const v = verdictOf(i);
+            if (v.state === 'none') return <span key={i} className="answer__line answer__plain">{s} </span>;
+            const tone = v.state === 'pending' ? 'pending' : VERDICTS[v.verdict]?.tone ?? 'neutral';
+            const toggle = () => setPicked((p) => (p === i ? null : i));
+            // A span, not a <button>: a button is a box and cannot wrap
+            // across lines the way a sentence in a paragraph does.
+            return (
+              <span key={i} className="answer__line">
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className={`mk mk--${tone}`}
+                  aria-pressed={picked === i}
+                  aria-label={`${s} ${v.state === 'pending' ? 'Checking' : VERDICTS[v.verdict]?.label ?? ''}`}
+                  onClick={toggle}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())}
+                >
+                  {s}
+                </span>{' '}
+              </span>
+            );
+          })}
+        </p>
       </div>
+
+      <div className="proof__head">
+        <h3 className="answer__title">What the records say</h3>
+        {picked === null ? (
+          <span className="faint small">Choose a sentence to see only its evidence</span>
+        ) : (
+          <button className="text-button" onClick={() => setPicked(null)}>
+            Show all {claims.length}
+          </button>
+        )}
+      </div>
+      <ol className="proof__list">
+        {shown.map(({ c, i }) => {
+          const r = results[i];
+          return (
+            <li className={`proof__row proof__row--${r ? VERDICTS[r.verdict]?.tone ?? 'neutral' : 'pending'}`} key={`${i}-${c.claim}`}>
+              <span className="proof__n">{i + 1}</span>
+              <span className="proof__verdict">{r ? <Pill verdict={r.verdict} /> : <Skel w={96} h={18} />}</span>
+              <div className="proof__what">
+                <p className="proof__claim">{c.claim}</p>
+                {r?.evidence ? <Evidence evidence={r.evidence} /> : r ? <p className="reason small">{r.reason}</p> : null}
+                {r?.evidence && r.reason && (
+                  <details className="why">
+                    <summary>Why this verdict</summary>
+                    <p>{r.reason}</p>
+                  </details>
+                )}
+              </div>
+              <span className="proof__from">
+                {CHECKERS[r?.checkedBy] ?? CHECKERS_BY_KIND[c.checker]}
+                {r ? <Ms value={r.latencyMs ?? null} /> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
