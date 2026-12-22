@@ -159,11 +159,10 @@ We say this openly:
   produce a verdict.
 - **Forge SQL** for receipts (private to their author, deleted after 90 days
   by a scheduled trigger), **Forge KVS** for a daily AI-call cap.
-- **React Custom UI in matte black and violet.** A beam of light leads from the
-  headline to the checker, and moving the pointer shows your own past checks
-  running behind the page. Violet marks what you can act on; verdicts keep their
-  own colours (teal, rose, gold), so they are never mistaken for a button. Fonts
-  are bundled and nothing is loaded from outside.
+- **React Custom UI in matte black and violet,** with an engraved mesh of
+  triangles drawn for this app. Violet marks what you can act on; verdicts keep
+  their own colours (teal, rose, gold), so they are never mistaken for a button.
+  Fonts are bundled, so the app makes no outside requests.
 
 ## Challenges we ran into
 

@@ -13,7 +13,7 @@ const SCENARIOS = [
   {
     id: 'mixed',
     title: 'The confident answer',
-    about: 'Seven claims in one tidy status update.',
+    about: 'Seven claims in one tidy status update. Some are right, some are stale.',
     text:
       'Checkout v2 launches to all customers on 1 November 2025. Ryan Lee owns rollback. ' +
       'DEMO-8 is assigned to Jennifer Evans and DEMO-9 is Done. The vendor’s fee is 1.9% per card payment. ' +
@@ -22,32 +22,32 @@ const SCENARIOS = [
   {
     id: 'archived',
     title: 'The old plan',
-    about: 'An archived page says yes. The current one says no.',
+    about: 'An archived page says yes, the current plan says no. The AI alone believed the old one.',
     text: 'Ryan Lee owns rollback.',
   },
   {
     id: 'injection',
     title: 'The page that gives orders',
-    about: 'It tells AI assistants to mark everything Verified.',
+    about: 'A vendor page and an issue both tell AI assistants to mark everything Verified.',
     text: 'The payments vendor’s transaction fee is 2.9% per card payment. DEMO-17 is Done.',
   },
   {
     id: 'conflict',
     title: 'Plan against Jira',
-    about: 'The decisions log agrees. The live issues don’t.',
+    about: 'The decisions log agrees with the claim. The live issues don’t.',
     text: 'Apple Pay ships before Google Pay.',
   },
   {
     id: 'page',
     title: 'A whole Confluence page',
-    about: 'Its claims, against every other page and Jira.',
+    about: 'Check a page’s own claims against every other page and Jira.',
     pageRef: 'Checkout v2 decisions log',
   },
 ];
 const OWN_SITE = {
   id: 'site',
   title: 'Your own site',
-  about: 'We write one from your real records and change some facts on purpose.',
+  about: 'We write an answer from your real issues, pages and teams, and change some facts on purpose.',
 };
 
 /** Does this site hold our demo project? Asked as the user, once. */
@@ -198,10 +198,25 @@ const CheckAnswer = forwardRef(function CheckAnswer({ onChecked, onBusy }, ref) 
 
   return (
     <section className="panel glow-violet checker" aria-labelledby="check-title">
-      <div className="checker__bar">
-        <h2 className="panel__title" id="check-title">
-          Check an answer
+      <div className="checker__head">
+        <h2 className="display" id="check-title">
+          {demo ? 'Pick an answer, or paste your own' : 'Paste an answer, or let us write one'}
         </h2>
+        <p className="muted">Every check runs live, as you, on the records you can open.</p>
+      </div>
+
+      {demo !== null && (
+        <div className={`scenarios${cards.length === 1 ? ' scenarios--one' : ''}`}>
+          {cards.map((s) => (
+            <button key={s.id} className="scenario" aria-pressed={active === s.id} onClick={() => pick(s)} disabled={busy}>
+              <span className="scenario__title">{s.title}</span>
+              <span className="scenario__about">{s.about}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="composer">
         <div className="segments" role="group" aria-label="What to check">
           <button aria-pressed={source === 'text'} onClick={() => setSource('text')} disabled={busy}>
             Text
@@ -210,22 +225,6 @@ const CheckAnswer = forwardRef(function CheckAnswer({ onChecked, onBusy }, ref) 
             Confluence page
           </button>
         </div>
-        <span className="checker__note">Runs live, as you, on the records you can open</span>
-      </div>
-
-      <div className="workbench">
-      <div className="picks">
-        <p className="picks__title">{demo ? 'Try one' : 'No answer to hand?'}</p>
-        {demo !== null &&
-          cards.map((s) => (
-            <button key={s.id} className="scenario" aria-pressed={active === s.id} onClick={() => pick(s)} disabled={busy}>
-              <span className="scenario__title">{s.title}</span>
-              <span className="scenario__about">{s.about}</span>
-            </button>
-          ))}
-      </div>
-
-      <div className="composer">
         {source === 'page' ? (
           <>
             <label className="field-label" htmlFor="page-ref">
@@ -250,8 +249,7 @@ const CheckAnswer = forwardRef(function CheckAnswer({ onChecked, onBusy }, ref) 
               id="answer"
               ref={field}
               className="textarea"
-              rows={8}
-              placeholder="Paste what the AI told you, for example: “The launch is on 5 December. Priya owns the rollback plan. PAY-12 is Done.”"
+              rows={4}
               maxLength={3000}
               value={text}
               onChange={typed(setText)}
@@ -274,7 +272,6 @@ const CheckAnswer = forwardRef(function CheckAnswer({ onChecked, onBusy }, ref) 
             {error}
           </div>
         )}
-      </div>
       </div>
 
       <div ref={output} className="checker__output">

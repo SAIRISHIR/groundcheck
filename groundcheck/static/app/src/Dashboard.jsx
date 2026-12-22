@@ -21,7 +21,7 @@ import { Composition, DailyVerdicts } from './charts.jsx';
 import Eval from './Eval.jsx';
 import CheckAnswer from './CheckAnswer.jsx';
 import Hero from './Hero.jsx';
-import { AccuracyBoard, Highlights, HowItWorks } from './Proof.jsx';
+import { AccuracyBoard, HowItWorks, ProofStrip } from './Proof.jsx';
 import PlansVsReality from './PlansVsReality.jsx';
 import LiveHero from './LiveHero.jsx';
 import Mesh from './Mesh.jsx';
@@ -109,25 +109,18 @@ export default function Dashboard() {
 
       {/* Kept mounted while hidden, so a running check and its result survive a look at another tab. */}
       <main className="canvas" hidden={tab !== 'check'}>
-        <div className="stage">
-          <Hero
-            busy={checking}
-            receipts={data?.mine}
-            onTry={() => checker.current?.trySample()}
-            onPaste={() => checker.current?.focus()}
-          />
-          <CheckAnswer ref={checker} onChecked={afterCheck} onBusy={setChecking} />
-        </div>
+        <Hero busy={checking} onTry={() => checker.current?.trySample()} onPaste={() => checker.current?.focus()} />
+        <CheckAnswer ref={checker} onChecked={afterCheck} onBusy={setChecking} />
         <LiveHero
           finding={data ? finding(totals, checked, data.sources) : <Skel w={360} h={14} />}
           onActivity={reloadQuietly}
           refreshRef={refreshLive}
         />
         <Reveal>
-          <Highlights onOpen={() => open('accuracy')} />
+          <HowItWorks />
         </Reveal>
         <Reveal>
-          <HowItWorks />
+          <ProofStrip onOpen={() => open('accuracy')} />
         </Reveal>
       </main>
 

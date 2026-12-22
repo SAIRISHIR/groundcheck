@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 
 /**
  * The engraved mesh behind the top of the page: a field of small triangles cut
- * into black, almost invisible at rest. Light starts where the beam lands, a
+ * into black, almost invisible at rest. Light sits behind the main card, a
  * slow wave of energy travels out from it, and the mesh answers the pointer.
  *
  * One canvas and no library. The unlit engraving is drawn once and reused, so
@@ -61,13 +61,6 @@ export default function Mesh({ quiet = false }) {
     let h = 0;
     let frame = 0;
     let visible = true;
-    const foot = { x: 0, y: 0 };
-    const findFoot = () => {
-      const beam = document.querySelector('.beam')?.getBoundingClientRect();
-      const box = el.getBoundingClientRect();
-      foot.x = beam?.width ? beam.left + beam.width / 2 - box.left : w * 0.7;
-      foot.y = beam?.height ? beam.bottom - box.top : h * 0.62;
-    };
     const start = performance.now();
 
     const resize = () => {
@@ -79,7 +72,6 @@ export default function Mesh({ quiet = false }) {
       el.height = Math.round(h * scale);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       cells = tessellate(w, h);
-      findFoot();
 
       base.width = el.width;
       base.height = el.height;
@@ -97,10 +89,11 @@ export default function Mesh({ quiet = false }) {
     const draw = (now) => {
       ctx.clearRect(0, 0, w, h);
       if (base.width && base.height) ctx.drawImage(base, 0, 0, w, h);
-      // On the front page the light starts where the beam lands (Hero.jsx).
-      const ox = quiet ? w * 0.82 : foot.x;
-      const oy = quiet ? 40 : foot.y;
-      const reach = quiet ? 420 : w > 1100 ? 520 : 380;
+      // The light sits behind the case on wide screens, and above it on narrow ones.
+      const wide = w > 1100;
+      const ox = quiet ? w * 0.82 : wide ? w / 2 + Math.min(w / 2, 620) * 0.5 : w * 0.7;
+      const oy = quiet ? 40 : wide ? 300 : h * 0.62;
+      const reach = quiet ? 420 : wide ? 460 : 380;
       const age = (now - start) % WAVE_EVERY;
       const ring = age * WAVE_SPEED;
       const fade = still ? 0 : Math.max(0, 1 - ring / (reach * 2.1));
@@ -148,8 +141,6 @@ export default function Mesh({ quiet = false }) {
       window.addEventListener('pointermove', move, { passive: true });
       document.documentElement.addEventListener('pointerleave', leave);
     }
-    // Headline fonts change the height of what is above the beam's foot.
-    document.fonts?.ready.then(() => { findFoot(); if (still) draw(performance.now()); });
     wake();
 
     return () => {

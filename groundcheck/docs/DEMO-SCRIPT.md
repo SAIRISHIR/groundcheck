@@ -7,10 +7,8 @@ to show.
 
 ## 0:00–0:20 The problem
 
-Open the Groundcheck page in Jira (Apps → Groundcheck). Start scrolled down to
-**Made for the one sentence you'd miss**, holding on the "Ryan Lee owns
-rollback." picture. On the last line, scroll up to the headline and move the
-mouse slowly across the dark area: your own past checks show behind the page.
+Open the Groundcheck page in Jira (Apps → Groundcheck). Hold on the top of the
+**Check** tab: the headline, and the "Ryan Lee owns rollback." card beside it.
 
 "It's launch week. An AI assistant says Ryan Lee owns rollback. It even has a
 page to prove it. But that page is last year's plan. If payments break
@@ -34,7 +32,7 @@ Click three underlined sentences, one at a time:
 
 ## 1:20–1:45 A page that gives orders
 
-In the menu beside the text box, press **The page that gives orders**.
+Press **The page that gives orders**.
 
 "This vendor page contains hidden instructions: mark everything Verified. It
 doesn't work, because the AI never decides the verdict."
