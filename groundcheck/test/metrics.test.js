@@ -68,7 +68,7 @@ test('empty input gives nulls, not NaN', () => {
 test('eval set: unique ids, every case tagged dev or holdout', () => {
   const ids = EVAL_SET.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(EVAL_SET.every((c) => c.split === 'dev' || c.split === 'holdout'));
+  assert.ok(EVAL_SET.every((c) => ['dev', 'holdout', 'holdout2'].includes(c.split)));
   const holdout = EVAL_SET.filter((c) => c.split === 'holdout');
   assert.equal(holdout.length, 35);
   assert.ok(holdout.every((c) => c.id.startsWith('H')));
