@@ -22,10 +22,9 @@ Groundcheck works on any Jira site with Rovo; no demo data is needed.
    purpose, then checks it. The sentences are marked up as results arrive, and
    the result says how many of the changed facts it caught. (It needs a few
    issues you can see; pages with numbers in them make it more interesting.)
-3. **Check your own text.** Paste any AI answer or status update into the
-   command line at the top and press **Enter** (or *Go*). Choose an underlined
-   sentence to see its evidence. Switch the line to **Page** to check a whole
-   Confluence page
+3. **Check your own text.** Choose **Paste your own**, paste any AI answer or
+   status update and select *Check answer*. Choose an underlined sentence to
+   see its evidence. Switch to **Confluence page** to check a whole page
    against the rest of your site; pages that disagree with Jira then appear
    under **Your site → Plans vs reality**. The **Accuracy** tab holds our
    recorded results and a test you can run on your own site.
@@ -86,9 +85,9 @@ wrong or disputed, each with its evidence.
 Around that:
 
 - **The answer, marked up.** Each sentence is underlined by its verdict, with
-  the record that proves it below, and one line on top: is this safe to
+  the record that proves it beside it, and one line on top: is this safe to
   send?
-- **Live tape and flow.** Every check on the site prints on a running tape and flows from its source, through
+- **Live view.** Every check on the site flows from its source, through
   Groundcheck, into its verdict, as it happens. Other people's checks show
   only the verdict and a page you can read, never what they typed.
 - **Check a whole Confluence page** against the rest of the site.
@@ -160,11 +159,10 @@ We say this openly:
   produce a verdict.
 - **Forge SQL** for receipts (private to their author, deleted after 90 days
   by a scheduled trigger), **Forge KVS** for a daily AI-call cap.
-- **React Custom UI, laid out like a trading terminal:** a command line,
-  numbered functions, tiled panes and a live tape, because the job is the same:
-  read a claim against live records, fast. Violet marks what you can act on;
-  verdicts keep their own colours. The font is bundled, so the app makes no
-  outside requests.
+- **React Custom UI in matte black and violet,** with an engraved mesh of
+  triangles drawn for this app. Violet marks what you can act on; verdicts keep
+  their own colours (teal, rose, gold), so they are never mistaken for a button.
+  Fonts are bundled, so the app makes no outside requests.
 
 ## Challenges we ran into
 

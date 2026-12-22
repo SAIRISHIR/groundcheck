@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 /**
  * Motion helpers for the home screen. Every one of them respects the
  * "reduce motion" setting of the operating system: numbers jump straight to
- * their value and nothing loops.
+ * their value, sections appear without sliding, and nothing loops.
  */
 
 const reduceQuery = () =>
@@ -66,4 +66,43 @@ export function CountUp({ value, format = (n) => String(Math.round(n)), duration
   }, [value, reduced, duration]);
 
   return <>{format(shown)}</>;
+}
+
+/**
+ * A section that rises into place the first time it scrolls into view.
+ * If the browser cannot tell (no IntersectionObserver), or nothing has
+ * happened after a moment, it simply shows: content is never left hidden.
+ */
+export function Reveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver !== 'function') {
+      setInView(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    );
+    io.observe(el);
+    const fallback = setTimeout(() => setInView(true), 2500);
+    return () => {
+      io.disconnect();
+      clearTimeout(fallback);
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className={`reveal${inView ? ' is-in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+      {children}
+    </div>
+  );
 }

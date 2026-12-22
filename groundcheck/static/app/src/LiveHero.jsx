@@ -110,14 +110,16 @@ function useLiveFeed(onNew) {
 }
 
 // ---------------------------------------------------------------------------
-// The live view: one feed, drawn as two panes (Flow and Tape).
+// The live view.
 // ---------------------------------------------------------------------------
 
 /**
- * @param {() => void} onActivity new checks arrived (reload the rest)
- * @param {React.MutableRefObject} refreshRef set to a function that polls now
+ * @param {object} props
+ * @param {React.ReactNode} props.finding one-sentence summary under the heading
+ * @param {() => void} props.onActivity new checks arrived (reload the rest)
+ * @param {React.MutableRefObject} props.refreshRef set to a function that polls now
  */
-export function useLive(onActivity, refreshRef) {
+export default function LiveHero({ finding, onActivity, refreshRef }) {
   const reduced = useReducedMotion();
   const [incoming, setIncoming] = useState([]);
   const [replayed, setReplayed] = useState(false);
@@ -141,28 +143,21 @@ export function useLive(onActivity, refreshRef) {
     return t;
   }, [live.counts]);
 
-  return { ...live, totals, incoming, replayed, reduced };
-}
-
-/** Every check on the site as a dot, from its source to its verdict. */
-export function FlowPane({ live, finding }) {
   return (
-    <section className="panel live" aria-labelledby="live-title">
-      <div className="panel__head">
-        <h2 className="panel__title" id="live-title">
-          Flow
+    <section className="panel live glow-violet" aria-labelledby="live-title">
+      <div className="live__head">
+        <h2 className="display" id="live-title">
+          Your site, being checked
         </h2>
         <LiveBadge status={live.status} at={live.at} />
       </div>
-      <p className="live__finding">{finding}</p>
-      <River incoming={live.incoming} totals={live.counts ? live.totals : null} reduced={live.reduced} />
+      <p className="muted">{finding}</p>
+      <div className="hero__stage">
+        <River incoming={incoming} totals={live.counts ? totals : null} reduced={reduced} />
+        <Feed events={live.events} replayed={replayed} loading={live.counts === null && live.status !== 'error'} />
+      </div>
     </section>
   );
-}
-
-/** The same checks as a running list. */
-export function TapePane({ live }) {
-  return <Feed events={live.events} replayed={live.replayed} loading={live.counts === null && live.status !== 'error'} />;
 }
 
 function LiveBadge({ status, at }) {
@@ -244,6 +239,18 @@ function River({ incoming, totals, reduced }) {
           <pattern id="river-dots" width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="1" cy="1" r="1" className="river__grid" />
           </pattern>
+          {/* Light behind the boxes: a wide blur of a coloured copy of each box. */}
+          <filter id="river-glow" x="-40%" y="-80%" width="180%" height="260%">
+            <feGaussianBlur stdDeviation="12" />
+          </filter>
+          {/* Light around each moving dot: its own blur under the sharp dot. */}
+          <filter id="dot-glow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
         <rect x="0" y="0" width="760" height="320" fill="url(#river-dots)" />
 
@@ -264,19 +271,21 @@ function River({ incoming, totals, reduced }) {
         {/* Sources. */}
         {SOURCES.map((s) => (
           <g key={s.key} className="node node--source" transform={`translate(18 ${s.y - 24})`}>
-            <rect width="164" height="48" className="node__box" />
+            <rect width="164" height="48" rx="6" className="node__halo node__halo--source" filter="url(#river-glow)" />
+            <rect width="164" height="48" rx="6" className="node__box" />
             <text x="14" y="21" className="node__label">
               {s.label}
             </text>
             <text x="14" y="37" className="node__sub">
               {s.sub}
             </text>
-            {flash[`src:${s.key}`] ? <rect key={flash[`src:${s.key}`]} width="164" height="48" className="flash" /> : null}
+            {flash[`src:${s.key}`] ? <rect key={flash[`src:${s.key}`]} width="164" height="48" rx="6" className="flash" /> : null}
           </g>
         ))}
 
         {/* Groundcheck in the middle: a slow scanning ring, a pulse per check. */}
         <g className="core">
+          <circle cx={CORE.x} cy={CORE.y} r={CORE.r + 6} className="core__halo" filter="url(#river-glow)" />
           <circle cx={CORE.x} cy={CORE.y} r={CORE.r + 12} className="core__ring" />
           <circle cx={CORE.x} cy={CORE.y} r={CORE.r} className="core__disc" />
           <g transform={`translate(${CORE.x - 15} ${CORE.y - 26}) scale(1.5)`}>
@@ -298,7 +307,8 @@ function River({ incoming, totals, reduced }) {
           const n = totals ? Math.max(0, totals[b.verdict] - pending(b.verdict)) : null;
           return (
             <g key={b.verdict} className="node bin" transform={`translate(${BIN_LEFT} ${b.y - 24})`}>
-              <rect width="160" height="48" className="node__box" />
+              <rect width="160" height="48" rx="6" className="node__halo" filter="url(#river-glow)" style={{ fill: v.mark }} />
+              <rect width="160" height="48" rx="6" className="node__box" />
               <rect width="3" height="48" className="bin__stripe" style={{ fill: v.mark }} />
               <text x="16" y="29" className="node__label">
                 {v.label}
@@ -307,7 +317,7 @@ function River({ incoming, totals, reduced }) {
                 {n == null ? '–' : <CountUp value={n} duration={500} />}
               </text>
               {flash[`bin:${b.verdict}`] ? (
-                <rect key={flash[`bin:${b.verdict}`]} width="160" height="48" className="flash" style={{ stroke: v.mark }} />
+                <rect key={flash[`bin:${b.verdict}`]} width="160" height="48" rx="6" className="flash" style={{ stroke: v.mark }} />
               ) : null}
             </g>
           );
@@ -412,7 +422,7 @@ function Particle({ from, to, color, onLand }) {
 // The running list.
 // ---------------------------------------------------------------------------
 
-const FEED_ROWS = 24; // more than fits; the pane cuts the list off
+const FEED_ROWS = 6;
 
 function Feed({ events, replayed, loading }) {
   useNow(15000);
@@ -422,10 +432,10 @@ function Feed({ events, replayed, loading }) {
   const rows = events.slice(0, FEED_ROWS);
 
   return (
-    <aside className="panel feed" aria-label="Latest checks on this site">
-      <div className="panel__head">
-        <h2 className="panel__title">Tape</h2>
-        <span className="panel__meta">{replayed ? 'Last 24 h, then live' : 'Live'}</span>
+    <aside className="feed" aria-label="Latest checks on this site">
+      <div className="feed__head">
+        <span>Latest checks</span>
+        <span className="faint">{replayed ? 'Replaying the latest, then live' : 'Live'}</span>
       </div>
       {loading ? (
         <div className="feed__empty">Connecting…</div>
@@ -438,12 +448,11 @@ function Feed({ events, replayed, loading }) {
             const isNew = known.current && !known.current.has(e.id);
             return (
               <li key={e.id} className={`feed__row${isNew ? ' is-new' : ''}`}>
+                <span className="feed__dot" style={{ background: v.mark ?? 'var(--faint)', color: v.mark ?? 'var(--faint)' }} aria-hidden="true" />
                 <div className="feed__main">
                   <div className="feed__line">
-                    <span className="feed__verdict" style={{ color: `var(--${v.tone ?? 'neutral'}-ink)` }}>
-                      {v.label}
-                    </span>
-                    <span className="faint"> {CHECKERS[e.checker] ?? e.checker}</span>
+                    <span className="feed__verdict">{v.label}</span>
+                    <span className="faint"> · {CHECKERS[e.checker] ?? e.checker}</span>
                     {e.mine && <span className="tag feed__you">You</span>}
                   </div>
                   <div className="feed__what" title={e.claim ?? e.page?.title ?? undefined}>

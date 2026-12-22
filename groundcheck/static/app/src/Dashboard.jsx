@@ -20,15 +20,17 @@ import {
 import { Composition, DailyVerdicts } from './charts.jsx';
 import Eval from './Eval.jsx';
 import CheckAnswer from './CheckAnswer.jsx';
+import Hero from './Hero.jsx';
 import { AccuracyBoard, HowItWorks, ProofStrip } from './Proof.jsx';
 import PlansVsReality from './PlansVsReality.jsx';
-import { FlowPane, TapePane, useLive } from './LiveHero.jsx';
-import { CountUp, useNow } from './motion.jsx';
+import LiveHero from './LiveHero.jsx';
+import Mesh from './Mesh.jsx';
+import { CountUp, Reveal } from './motion.jsx';
 
 /**
- * Groundcheck's Jira page: a terminal with four numbered screens.
+ * Groundcheck's Jira page, in four tabs.
  *
- *  - Check: the command line, the menu, the marked-up answer and the live tape.
+ *  - Check: what it is, one tap to try it, and the site's checks flowing live.
  *  - Your site: how often checked claims are wrong, and which plans are stale.
  *  - Receipts: the current user's own past checks.
  *  - Accuracy: the recorded results, and the tests to run them again.
@@ -48,9 +50,11 @@ export default function Dashboard() {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  // useLive puts its "poll now" function here, so a finished check shows up
+  // LiveHero puts its "poll now" function here, so a finished check shows up
   // in the live view at once instead of at the next poll.
   const refreshLive = useRef(null);
+  const checker = useRef(null);
+  const [checking, setChecking] = useState(false);
   const [tab, setTab] = useState('check');
   const open = (key) => {
     setTab(key);
@@ -79,8 +83,6 @@ export default function Dashboard() {
     refreshLive.current?.();
   }, [load]);
 
-  const live = useLive(reloadQuietly, refreshLive);
-
   const totals = useMemo(() => {
     const t = Object.fromEntries(VERDICT_ORDER.map((v) => [v, 0]));
     for (const c of data?.counts ?? []) if (c.verdict in t) t[c.verdict] += c.count;
@@ -103,26 +105,23 @@ export default function Dashboard() {
   return (
     <div className="term">
       <TermBar status={status} onRefresh={() => load()} loading={loading} at={data?.at} tab={tab} onTab={open} />
+      <Mesh quiet={tab !== 'check'} />
 
       {/* Kept mounted while hidden, so a running check and its result survive a look at another tab. */}
       <main className="canvas" hidden={tab !== 'check'}>
-        <CheckAnswer
-          onChecked={afterCheck}
-          onScreen={(n) => {
-            const screen = TABS[Number(n) - 1];
-            if (screen) open(screen[0]);
-            return Boolean(screen);
-          }}
-          monitor={<Monitor data={data} totals={totals} checked={checked} />}
-          tape={<TapePane live={live} />}
+        <Hero busy={checking} onTry={() => checker.current?.trySample()} onPaste={() => checker.current?.focus()} />
+        <CheckAnswer ref={checker} onChecked={afterCheck} onBusy={setChecking} />
+        <LiveHero
+          finding={data ? finding(totals, checked, data.sources) : <Skel w={360} h={14} />}
+          onActivity={reloadQuietly}
+          refreshRef={refreshLive}
         />
-        <div className="lower">
-          <FlowPane live={live} finding={data ? finding(totals, checked, data.sources) : <Skel w={360} h={14} />} />
-          <div className="lower__side">
-            <HowItWorks />
-            <ProofStrip onOpen={() => open('accuracy')} />
-          </div>
-        </div>
+        <Reveal>
+          <HowItWorks />
+        </Reveal>
+        <Reveal>
+          <ProofStrip onOpen={() => open('accuracy')} />
+        </Reveal>
       </main>
 
       {tab === 'site' && (
@@ -135,7 +134,7 @@ export default function Dashboard() {
               <Lead data={data} totals={totals} checked={checked} wrong={wrong} />
               <PlansVsReality reloadKey={data?.at} />
               <div className="grid">
-                <section className="panel span-8 stretch" aria-labelledby="daily-title">
+                <section className="panel span-8 stretch glow-violet" aria-labelledby="daily-title">
                   <div className="panel__head">
                     <h2 className="panel__title" id="daily-title">
                       Verdicts per day
@@ -175,40 +174,14 @@ export default function Dashboard() {
 
 const PageTitle = ({ title, children }) => (
   <div className="page-title">
-    <h1>{title}</h1>
-    <p>{children}</p>
+    <h1 className="display">{title}</h1>
+    <p className="muted">{children}</p>
   </div>
 );
 
-/** The strip under the command line: the site's last 30 days, one cell per verdict. */
-function Monitor({ data, totals, checked }) {
-  return (
-    <dl className="monitor" aria-label="Last 30 days, whole site">
-      <div>
-        <dt>30 days</dt>
-        <dd>{data ? <CountUp value={checked} /> : <Skel w={24} />} <span>checked</span></dd>
-      </div>
-      {['verified', 'contradicted', 'conflict', 'not_recorded'].map((v) => (
-        <div key={v}>
-          <dt>{VERDICTS[v].label}</dt>
-          <dd style={{ color: `var(--${VERDICTS[v].tone}-ink)` }}>
-            {data ? <CountUp value={totals[v]} /> : <Skel w={24} />} <span>{data ? pct(totals[v], checked) : ''}</span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** Local time, to the second. */
-function Clock() {
-  const now = useNow(1000);
-  return <span className="clock">{new Date(now).toLocaleTimeString([], { hour12: false })}</span>;
-}
-
 /** The screen's finding, in one sentence built from the same numbers as the lead. */
 function finding(totals, checked, sources) {
-  if (checked === 0) return 'No claims checked in the last 30 days. Check an answer and it shows up here.';
+  if (checked === 0) return 'No claims checked in the last 30 days. Check an answer above and it shows up here.';
   const wrong = totals.contradicted + totals.conflict;
   const worst = [...(sources ?? [])].sort((a, b) => b.wrong - a.wrong)[0];
   const where = worst && worst.wrong > 0 ? `, most often in ${CHECKERS[worst.checker] ?? worst.checker} claims` : '';
@@ -231,25 +204,13 @@ function TermBar({ status, onRefresh, loading, at, tab, onTab }) {
         <span className="brand__name">Groundcheck</span>
       </div>
       <nav className="tabs" aria-label="Groundcheck">
-        {TABS.map(([key, label], i) => (
+        {TABS.map(([key, label]) => (
           <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => onTab(key)}>
-            <span className="tabs__n">{i + 1}</span> {label}
+            {label}
           </button>
         ))}
       </nav>
-      <ul className="sources" aria-label="Sources">
-        {items.map(([key, label]) => {
-          const s = status?.[key];
-          const up = status && !status.failed && s?.ok;
-          return (
-            <li key={key}>
-              <span className={`dot${!status ? '' : up ? ' dot--ok' : ' dot--down'}`} aria-hidden="true" />
-              {label} <span className="faint">{s ? up ? <Ms value={s.ms} /> : 'down' : ''}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {/* The same four sources as one line, where the bar is too narrow for them. */}
+      {/* One line for the four sources; open it for each one's state and speed. */}
       <details className="status">
         <summary>
           <span className={`dot${!status ? '' : allUp(status) ? ' dot--ok' : ' dot--down'}`} aria-hidden="true" />
@@ -272,7 +233,6 @@ function TermBar({ status, onRefresh, loading, at, tab, onTab }) {
           <li className="faint">{at ? `Updated ${shortTime(at)}` : ''}</li>
         </ul>
       </details>
-      <Clock />
       <button className="icon-button" onClick={onRefresh} aria-label="Refresh" aria-busy={loading} title="Refresh">
         <RefreshIcon />
       </button>
@@ -313,7 +273,7 @@ function Lead({ data, totals, checked, wrong }) {
     { key: 'not_recorded' },
   ];
   return (
-    <section className="panel lead" aria-label="Last 30 days, whole site">
+    <section className="panel lead glow-violet" aria-label="Last 30 days, whole site">
       <div className="lead__answer">
         <div className="lead__label">Wrong or disputed</div>
         <div className="lead__figure lead__figure--accent">
@@ -366,7 +326,7 @@ function Sources({ data }) {
   );
   const usage = data?.usage;
   return (
-    <section className="panel span-4 stretch" aria-labelledby="sources-title" style={{ display: 'flex', flexDirection: 'column' }}>
+    <section className="panel span-4 stretch glow-violet" aria-labelledby="sources-title" style={{ display: 'flex', flexDirection: 'column' }}>
       <div className="panel__head">
         <h2 className="panel__title" id="sources-title">
           Sources
@@ -445,7 +405,7 @@ function Receipts({ data }) {
   };
 
   return (
-    <section className="panel" aria-labelledby="receipts-title">
+    <section className="panel glow-violet" aria-labelledby="receipts-title">
       <div className="panel__head">
         <h2 className="panel__title" id="receipts-title">
           Your receipts

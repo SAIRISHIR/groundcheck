@@ -197,36 +197,33 @@ when nothing current addresses the claim, and that case is in the eval.
 
 ## Design
 
-Groundcheck's page is laid out like a trading terminal, because the job is the
-same: read a claim against live records, fast. One black and violet system
+Groundcheck's screens use one black and violet system
 ([`static/app/src/index.css`](static/app/src/index.css)):
 
-- **A command line first.** Paste an answer and press Enter, or type a number:
-  `11` to `16` run the ready-made answers, `1` to `4` open the screens. Every
-  number is also a button, so nobody has to type.
-- **Tiled panes, no decoration.** The menu, the answer with its evidence, and
-  the live tape sit side by side on one screen, with one-pixel lines, square
-  corners and no shadows.
-- **Violet where a trading terminal has amber:** labels, title bars, the
-  selection and anything you can act on. Values are white.
-- **Verdict colours away from violet:** green Verified, red Contradicted, grey
-  Not recorded, and yellow Sources disagree, violet's complement. A verdict is
-  never mistaken for a button. Every text colour reaches 4.5:1 contrast on
+- **Matte black surfaces,** a few neutral steps apart, with thin edges. Light
+  appears only where something is happening.
+- **Violet as the one accent:** the primary button, the selected tab, the
+  headline's key phrase and the halo behind the main cards.
+- **Verdict colours away from the accent:** teal Verified, rose Contradicted,
+  grey Not recorded, and gold Sources disagree, violet's complement. A verdict
+  is never mistaken for a button. Every text colour reaches 4.5:1 contrast on
   every surface and every chart mark 3:1, computed rather than eyeballed.
-- **Motion means something happened:** a new print on the tape lights up and
-  settles, and a dot in the flow is a real check. With reduced motion on,
-  everything holds still.
-- **One face, IBM Plex Mono,** so digits stack in columns. It is bundled, so
-  the app makes no external requests and stays Runs on Atlassian.
+- **An engraved mesh** behind the opening, drawn for this app
+  ([`Mesh.jsx`](static/app/src/Mesh.jsx)): small triangles cut into black that
+  carry a slow wave of light and answer the pointer. It draws only while it is
+  on screen, and holds still with reduced motion on.
+- **Three bundled faces:** headlines in Hanken Grotesk, text in Public Sans,
+  figures in IBM Plex Mono so digits stack in columns. The app makes no
+  external requests and stays Runs on Atlassian.
 - **The marked-up answer:** checked sentences are underlined in their verdict's
   colour, with a different line for each verdict (wavy, double, solid, dotted)
   so colour is never the only signal. A claim is matched to its sentence by
   shared words ([`annotate.js`](static/app/src/annotate.js)); this is display
   only and never affects a verdict.
-- **Four screens, one job each:** Check, Your site, Receipts, Accuracy. The
+- **Four tabs, one job each:** Check, Your site, Receipts, Accuracy. The
   recorded scores shown there live in [`results.js`](static/app/src/results.js);
   update it with this README whenever the evals are run again.
-- **The top bar** probes Jira, Confluence, Teamwork Graph and the AI
+- **A source status menu** probes Jira, Confluence, Teamwork Graph and the AI
   model as you on every load, with response times.
 - **Honest states:** loading shows flat bars at each value's real size, a real
   zero prints as 0, a missing value is a dash, and errors appear inside the
