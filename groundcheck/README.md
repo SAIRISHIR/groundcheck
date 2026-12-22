@@ -208,10 +208,18 @@ Groundcheck's screens use one black and violet system
   grey Not recorded, and gold Sources disagree, violet's complement. A verdict
   is never mistaken for a button. Every text colour reaches 4.5:1 contrast on
   every surface and every chart mark 3:1, computed rather than eyeballed.
-- **An engraved mesh** behind the opening, drawn for this app
-  ([`Mesh.jsx`](static/app/src/Mesh.jsx)): small triangles cut into black that
-  carry a slow wave of light and answer the pointer. It draws only while it is
-  on screen, and holds still with reduced motion on.
+- **A beam of light lands on the tool.** The opening is three short lines, and
+  the light leads from them to the checker right below
+  ([`Hero.jsx`](static/app/src/Hero.jsx)). It brightens while a check runs.
+- **What runs behind the page:** move the pointer over the opening and your own
+  past checks show in the dark, with where each one looked and its verdict
+  ([`Backstage.jsx`](static/app/src/Backstage.jsx)). Only your own receipts are
+  drawn; with none yet, it shows the steps every check goes through.
+- **An engraved mesh** ([`Mesh.jsx`](static/app/src/Mesh.jsx)): small triangles
+  cut into black that carry the light outwards and answer the pointer. It draws
+  only while it is on screen, and everything holds still with reduced motion on.
+- **One window, one click:** the ready-made answers are a side menu next to the
+  text box, so any check starts with a single click.
 - **Three bundled faces:** headlines in Hanken Grotesk, text in Public Sans,
   figures in IBM Plex Mono so digits stack in columns. The app makes no
   external requests and stays Runs on Atlassian.
