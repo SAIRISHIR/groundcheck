@@ -197,34 +197,29 @@ when nothing current addresses the claim, and that case is in the eval.
 
 ## Design
 
-Groundcheck's screens use one dark "night console" system
-([`static/app/src/index.css`](static/app/src/index.css)), with its colours
-chosen from the colour wheel rather than by taste:
+Groundcheck's screens use one black and violet system
+([`static/app/src/index.css`](static/app/src/index.css)):
 
-- **A deep indigo night as the base** (hue about 230). Cool, dark colours
-  recede, so the frame steps back and the data comes forward. Cards sit one
-  step lighter than the ground, so they float.
-- **Amber as the one accent,** the complement of the indigo base: the strongest
-  contrast on the wheel, kept for what you act on (the primary button), the
-  selection line, the product mark and the headline's key phrase.
-- **Verdict hues away from the accent:** teal Verified, rose Contradicted,
-  violet Sources disagree, slate Not recorded, so a verdict is never mistaken
-  for a button. Every text colour reaches 4.5:1 contrast on every surface and
-  every chart mark 3:1, computed rather than eyeballed.
-- **A light behind every box, in the hue of what it holds:** amber behind
-  the checker (the action), rose behind *Plans vs reality* (what's
-  wrong), cyan behind *Sources*, teal behind your receipts, emerald behind
-  *Accuracy*, blue and violet behind the overviews. In the live river each
-  source glows cyan, Groundcheck itself amber, each verdict in its own colour,
-  and every moving check carries its own light. The hero is lit
-  amber behind the words and rose behind the wrong claim. With
-  reduced motion turned on, the lights hold still.
-- **Headlines in Schibsted Grotesk,** drawn for a news publisher, because
-  fact-checking is a newsroom's job. Text in Public Sans, figures in IBM Plex
-  Mono so digits stack in columns. All three are bundled, so the app makes no external requests
-  and stays Runs on Atlassian.
-- **The verdict tape:** each of your checks is one mark, oldest to newest, like
-  a market tape. Click a mark to open its receipt.
+- **Black as the base,** with a trace of violet, so the light has somewhere to
+  glow.
+- **Electric violet as the one accent:** the primary button, the selection
+  line, the product mark, the headline's key phrase and the light behind every
+  box. Three neighbours on the colour wheel (indigo, violet, orchid) tell the
+  boxes apart.
+- **Verdict hues away from the accent:** teal Verified, rose Contradicted, slate
+  Not recorded, and gold Sources disagree, violet's complement. A verdict is
+  never mistaken for a button. Every text colour reaches 4.5:1 contrast on
+  every surface and every chart mark 3:1, computed rather than eyeballed.
+- **Geometric ornament,** drawn for this app
+  ([`Pattern.jsx`](static/app/src/Pattern.jsx)): woven strips of triangles and
+  diamonds, and chevrons with light running along them, inspired by African
+  textile and beadwork geometry and by Afrofuturism.
+- **Energy as feedback:** a check charges a glowing bar and releases one wave
+  of light across the verdict. With reduced motion on, everything holds still.
+- **Headlines in Chakra Petch,** whose cut corners match the ornament. Text in
+  Public Sans, figures in IBM Plex Mono so digits stack in columns. All three
+  are bundled, so the app makes no external requests and stays Runs on
+  Atlassian.
 - **The marked-up answer:** checked sentences are underlined in their verdict's
   colour, with a different line for each verdict (wavy, double, solid, dotted)
   so colour is never the only signal. A claim is matched to its sentence by

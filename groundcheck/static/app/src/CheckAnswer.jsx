@@ -197,7 +197,7 @@ const CheckAnswer = forwardRef(function CheckAnswer({ onChecked, onBusy }, ref) 
   const submit = () => canCheck && !busy && check(source === 'page' ? { source, pageRef } : { source, text });
 
   return (
-    <section className="panel glow-amber checker" aria-labelledby="check-title">
+    <section className="panel glow-violet checker" aria-labelledby="check-title">
       <div className="checker__head">
         <h2 className="display" id="check-title">
           {demo ? 'Pick an answer, or paste your own' : 'Paste an answer, or let us write one'}

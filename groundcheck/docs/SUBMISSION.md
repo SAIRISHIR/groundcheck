@@ -159,9 +159,10 @@ We say this openly:
   produce a verdict.
 - **Forge SQL** for receipts (private to their author, deleted after 90 days
   by a scheduled trigger), **Forge KVS** for a daily AI-call cap.
-- React Custom UI, dark on purpose: an indigo base,
-  its complement amber as the one accent, and a light behind every box in the
-  hue of what it holds. Fonts are bundled, so the app makes no outside requests.
+- React Custom UI in black and violet, with original geometric patterns
+  inspired by African textile design and Afrofuturism. Verdicts keep their own
+  colours (teal, rose, gold) so they are never mistaken for a button. Fonts are
+  bundled, so the app makes no outside requests.
 
 ## Challenges we ran into
 

@@ -74,7 +74,7 @@ function Squares({ name, wrong, of, ours }) {
 export function AccuracyBoard() {
   const { untrue, documents, heldOut, heldOutDocuments, liveSite, date } = RECORDED;
   return (
-    <section className="panel glow-emerald board" aria-labelledby="board-title">
+    <section className="panel glow-violet board" aria-labelledby="board-title">
       <h1 className="display" id="board-title">
         In these tests, it never called an untrue claim true.
       </h1>

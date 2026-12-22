@@ -32,7 +32,7 @@ function ResultMark({ pass }) {
 export default function Eval() {
   const [mode, setMode] = useState('live');
   return (
-    <section className="panel glow-emerald" aria-labelledby="eval-title">
+    <section className="panel glow-violet" aria-labelledby="eval-title">
       <div className="panel__head">
         <h2 className="panel__title" id="eval-title">
           Accuracy

@@ -144,7 +144,7 @@ export default function LiveHero({ finding, onActivity, refreshRef }) {
   }, [live.counts]);
 
   return (
-    <section className="panel live glow-cyan" aria-labelledby="live-title">
+    <section className="panel live glow-violet" aria-labelledby="live-title">
       <div className="live__head">
         <h2 className="display" id="live-title">
           Your site, being checked

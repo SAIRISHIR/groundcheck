@@ -24,6 +24,7 @@ import Hero from './Hero.jsx';
 import { AccuracyBoard, HowItWorks, ProofStrip } from './Proof.jsx';
 import PlansVsReality from './PlansVsReality.jsx';
 import LiveHero from './LiveHero.jsx';
+import Mesh from './Mesh.jsx';
 import { CountUp, Reveal } from './motion.jsx';
 
 /**
@@ -104,6 +105,7 @@ export default function Dashboard() {
   return (
     <div className="term">
       <TermBar status={status} onRefresh={() => load()} loading={loading} at={data?.at} tab={tab} onTab={open} />
+      <Mesh quiet={tab !== 'check'} />
 
       {/* Kept mounted while hidden, so a running check and its result survive a look at another tab. */}
       <main className="canvas" hidden={tab !== 'check'}>
@@ -271,7 +273,7 @@ function Lead({ data, totals, checked, wrong }) {
     { key: 'not_recorded' },
   ];
   return (
-    <section className="panel lead glow-blue" aria-label="Last 30 days, whole site">
+    <section className="panel lead glow-violet" aria-label="Last 30 days, whole site">
       <div className="lead__answer">
         <div className="lead__label">Wrong or disputed</div>
         <div className="lead__figure lead__figure--accent">
@@ -324,7 +326,7 @@ function Sources({ data }) {
   );
   const usage = data?.usage;
   return (
-    <section className="panel span-4 stretch glow-cyan" aria-labelledby="sources-title" style={{ display: 'flex', flexDirection: 'column' }}>
+    <section className="panel span-4 stretch glow-violet" aria-labelledby="sources-title" style={{ display: 'flex', flexDirection: 'column' }}>
       <div className="panel__head">
         <h2 className="panel__title" id="sources-title">
           Sources
@@ -403,7 +405,7 @@ function Receipts({ data }) {
   };
 
   return (
-    <section className="panel glow-teal" aria-labelledby="receipts-title">
+    <section className="panel glow-violet" aria-labelledby="receipts-title">
       <div className="panel__head">
         <h2 className="panel__title" id="receipts-title">
           Your receipts

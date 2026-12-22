@@ -33,7 +33,7 @@ export default function Hero({ onTry, onPaste, busy }) {
         </div>
       </div>
 
-      <figure className="exhibit glow-rose">
+      <figure className="exhibit glow-violet">
         <blockquote className="exhibit__claim">
           “<mark className="mk mk--contradicted">Ryan Lee owns rollback.</mark>”
         </blockquote>
